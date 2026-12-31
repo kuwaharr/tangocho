@@ -10,11 +10,37 @@ function postWords(body: string) {
   })
 }
 
-test('単語の一覧を返す', async () => {
-  const response = await postWords(JSON.stringify({ text: 'apple\n\nbook\napple' }))
+test('単語ごとに、辞書の検索結果を返す', async () => {
+  const response = await postWords(JSON.stringify({ text: 'ran\n\nzzzz\nran' }))
 
   expect(response.status).toBe(200)
-  expect(await response.json()).toEqual({ words: ['apple', 'book'] })
+  const run = expect.objectContaining({ partsOfSpeech: ['動詞'] })
+  expect(await response.json()).toEqual({
+    results: [
+      {
+        input: {
+          word: 'ran',
+          matchedWord: 'ran',
+          sourceWord: 'run',
+          candidates: expect.arrayContaining([run]),
+        },
+        bases: [
+          {
+            word: 'run',
+            matchedWord: 'run',
+            sourceWord: 'run',
+            candidates: expect.arrayContaining([run]),
+          },
+        ],
+        defaultWord: 'run',
+      },
+      {
+        input: { word: 'zzzz', matchedWord: null, sourceWord: null, candidates: [] },
+        bases: [],
+        defaultWord: 'zzzz',
+      },
+    ],
+  })
 })
 
 test('問題のある行が1つでもあれば、単語を返さず invalid_lines を返す', async () => {
