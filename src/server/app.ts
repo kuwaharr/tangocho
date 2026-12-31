@@ -4,9 +4,6 @@ import { parseWords } from './parse-words.ts'
 
 export const app = new Hono()
 
-// 画面と通信できることを確かめる仮の API。入力画面を作るときに削除する
-app.get('/api/health', (c) => c.json({ ok: true }))
-
 app.post('/api/words', async (c) => {
   // JSON として読めないときは undefined にし、形式が正しくない場合とまとめて扱う
   const body: unknown = await c.req.json().catch(() => undefined)
