@@ -5,6 +5,9 @@ import { parseWords } from './parse-words.ts'
 
 export const app = new Hono()
 
+// 1回に入力できる単語数の上限。重複をまとめた後の数で数える
+const WORD_LIMIT = 50
+
 // サーバーの起動時に1回だけ読み込む
 const dictionary = loadDictionary()
 
@@ -21,6 +24,12 @@ app.post('/api/words', async (c) => {
   }
   if (words.length === 0) {
     return c.json<WordsError>({ error: 'no_words' }, 400)
+  }
+  if (words.length > WORD_LIMIT) {
+    return c.json<WordsError>(
+      { error: 'too_many_words', count: words.length, limit: WORD_LIMIT },
+      400,
+    )
   }
   return c.json<WordsSuccess>({ results: words.map((word) => dictionary.lookup(word)) })
 })

@@ -33,4 +33,5 @@ export type WordsSuccess = { results: LookupResult[] }
 export type WordsError =
   | { error: 'invalid_lines'; lines: InvalidLine[] }
   | { error: 'no_words' }
+  | { error: 'too_many_words'; count: number; limit: number }
   | { error: 'invalid_request' }
