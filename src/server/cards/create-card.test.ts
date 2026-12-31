@@ -41,9 +41,11 @@ describe('品詞と元にした候補', () => {
     ['複数', ['名詞', '動詞']],
     ['なし', []],
   ])('候補の品詞が%sなら、Claude が決めたものを使う', async (_name, partsOfSpeech) => {
-    const card = await createCard(entry([{ partsOfSpeech, meaning: '意味' }]), fakeClaude())
+    // 候補の先頭の品詞と違う答えにして、どちらを使ったか区別できるようにする
+    const ask = fakeClaude({ partOfSpeech: '形容詞' })
+    const card = await createCard(entry([{ partsOfSpeech, meaning: '意味' }]), ask)
 
-    expect(card.partOfSpeech).toBe('名詞')
+    expect(card.partOfSpeech).toBe('形容詞')
   })
 
   test('番号で選ばれた候補を元にする', async () => {
@@ -51,6 +53,13 @@ describe('品詞と元にした候補', () => {
     const card = await createCard(entry([verb, other]), fakeClaude({ candidateNumber: 2 }))
 
     expect(card.source?.meaning).toBe('つや')
+  })
+
+  test('他の見出し語から取り出した候補は、その見出し語を元にした語にする', async () => {
+    const despatch = { ...entry([verb], 'despatch'), sourceWord: 'dispatch' }
+    const card = await createCard(despatch, fakeClaude())
+
+    expect(card).toMatchObject({ word: 'despatch', source: { word: 'dispatch' } })
   })
 
   test('辞書にない単語では、元にした候補がない', async () => {
