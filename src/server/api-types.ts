@@ -28,6 +28,15 @@ export type LookupResult = {
   defaultWord: string
 }
 
+export type Card = {
+  word: string
+  partOfSpeech: string
+  meaning: string
+  example: string
+  /** 意味の元にした辞書の候補と、その見出し語。辞書にない単語では null */
+  source: { word: string; meaning: string } | null
+}
+
 export type WordsSuccess = { results: LookupResult[] }
 
 export type WordsError =
