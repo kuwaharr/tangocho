@@ -57,8 +57,10 @@ function parseSense(text: string): Sense {
 }
 
 const WORD = "[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*"
-// 基本形の後には「(そろばん)」のような補足や、「1,2」のような番号が付くことがある
-const BASE = `『?${WORD}』?(?:\\([^()]*\\)|\\d(?:,\\d)*)?`
+// 「(そろばん)」のような補足。「(目的地(点); 限界)」のように、括弧が1段入れ子になることがある
+const NOTE = '\\((?:[^()]|\\([^()]*\\))*\\)'
+// 基本形の後には、補足（前に空白があることもある）や、「1,2」のような番号が付くことがある
+const BASE = `『?${WORD}』?(?:\\s*${NOTE}|\\d(?:,\\d)*)?`
 // 変化形の書き方に使われる語句。これだけでできている部分を「〜の」の後に認める
 const FORM_PARTS =
   '過去|現在|分詞|複数|単数|比較級|最上級|直説法|仮定法|[一二三]人称|および|一つ|[形と一二三の・,]|《[^》]*》'
@@ -78,7 +80,7 @@ function findBases(text: string): string[] {
   const match = INFLECTION_PATTERN.exec(unwrapped)
   if (!match || !/過去|分詞|複数|単数|比較級|最上級/.test(match[2]!)) return []
 
-  const names = match[1]!.replace(/\([^()]*\)|\d+(?:,\d+)*|[『』]/g, '')
+  const names = match[1]!.replace(new RegExp(`${NOTE}|\\d+(?:,\\d+)*|[『』]`, 'g'), '')
   return names.split(',').map((name) => name.trim())
 }
 

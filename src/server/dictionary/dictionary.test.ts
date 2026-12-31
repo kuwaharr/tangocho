@@ -13,6 +13,7 @@ const dictionary = createDictionary([
   'ABC\t順1',
   'AbC\t順2',
   'run\t《自》走る',
+  'read\t読む / readの過去分詞',
   'ran\t《動》runの過去形',
   'see\t《他》見る',
   'saw\t《他》seeの過去 / 《C》のこぎり',
@@ -102,6 +103,11 @@ describe('変化形', () => {
     expect(dictionary.lookup('better').bases).toEqual([])
   })
 
+  test('基本形が入力した語そのものなら、提案しない', () => {
+    expect(dictionary.lookup('read')).toMatchObject({ bases: [], defaultWord: 'read' })
+    expect(meanings('read')).toEqual(['読む'])
+  })
+
   test('提案した基本形には、さらに基本形を提案しない', () => {
     const result = dictionary.lookup('laid')
 
@@ -158,6 +164,13 @@ describe('実際の辞書データ', () => {
     expect(result.defaultWord).toBe('saw')
     expect(result.bases.map((base) => base.word)).toEqual(['see'])
     expect(result.input.candidates.some((c) => c.meaning.includes('のこぎり'))).toBe(true)
+  })
+
+  test.each([
+    ['swept', 'sweep'],
+    ['termini', 'terminus'],
+  ])('補足の付いた変化形 %s', (word, base) => {
+    expect(ejdict.lookup(word).defaultWord).toBe(base)
   })
 
   test('monday', () => {

@@ -58,6 +58,8 @@ describe('変化形の語義', () => {
     ['(Wideの最上級)', ['Wide']],
     ['《名》W の複数形', ['W']],
     ['abacus(そろばん)の複数形', ['abacus']],
+    ['sweep (掃く, 払う, 掃除する) の過去・過去分詞', ['sweep']],
+    ['terminus(終着駅, 終点; 目的地(点); 限界)の複数形', ['terminus']],
     ['《C》ax, axeの複数形', ['ax', 'axe']],
     ['《動》diveの過去形(=dived)', ['dive']],
     ['=had, haveの二人称単数・過去形', ['have']],
