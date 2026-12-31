@@ -16,8 +16,8 @@ export async function submitWords(text: string): Promise<SubmitResult> {
     })
 
     if (response.ok) {
-      const { words }: WordsSuccess = await response.json()
-      return { status: 'accepted', words }
+      const { results }: WordsSuccess = await response.json()
+      return { status: 'accepted', words: results.map((result) => result.input.word) }
     }
 
     // サーバーに転送できないときは JSON ではない応答が返り、ここで例外になる

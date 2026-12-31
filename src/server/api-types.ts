@@ -28,7 +28,7 @@ export type LookupResult = {
   defaultWord: string
 }
 
-export type WordsSuccess = { words: string[] }
+export type WordsSuccess = { results: LookupResult[] }
 
 export type WordsError =
   | { error: 'invalid_lines'; lines: InvalidLine[] }
