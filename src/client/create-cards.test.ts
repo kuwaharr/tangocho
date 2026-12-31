@@ -54,6 +54,41 @@ describe('まとめて作る', () => {
     expect(requested).toEqual(['word0'])
   })
 
+  test('認証に失敗したら残りを依頼せず、依頼しなかった単語も失敗として知らせる', async () => {
+    const requested: string[] = []
+    const failed: string[] = []
+
+    await createCards(
+      words,
+      async (word) => {
+        requested.push(word)
+        return { ok: false, reason: 'authentication_failed' }
+      },
+      (word, result) => {
+        expect(result).toEqual({ ok: false, reason: 'authentication_failed' })
+        failed.push(word)
+      },
+    )
+
+    expect(requested).toEqual(words.slice(0, 5))
+    expect(failed.toSorted()).toEqual(words.toSorted())
+  })
+
+  test('ほかの失敗では、残りも依頼する', async () => {
+    const requested: string[] = []
+
+    await createCards(
+      words,
+      async (word) => {
+        requested.push(word)
+        return { ok: false, reason: 'busy' }
+      },
+      () => {},
+    )
+
+    expect(requested).toEqual(words)
+  })
+
   test('単語がなければ何もしない', async () => {
     await createCards(
       [],
