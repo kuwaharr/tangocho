@@ -7,6 +7,8 @@ export type InvalidLine = {
   text: string
 }
 
+export type Candidate = { partsOfSpeech: string[]; meaning: string }
+
 export type WordsSuccess = { words: string[] }
 
 export type WordsError =
