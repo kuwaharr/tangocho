@@ -1,0 +1,11 @@
+# 依存パッケージと生成物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# API キーなどの秘密の情報
+.env
+.env.*
+
+# OS が作るファイル
+.DS_Store

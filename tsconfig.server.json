@@ -1,0 +1,17 @@
+{
+  // サーバー用の設定。Vite の設定ファイルも Node.js で動くため、ここに含める
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "module": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    // Node.js が TypeScript を直接実行できる書き方だけに制限する
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/server", "vite.config.ts"]
+}
