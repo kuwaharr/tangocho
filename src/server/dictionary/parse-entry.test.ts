@@ -87,6 +87,7 @@ describe('他の語を指す語義', () => {
     ['=artist2', ['artist']],
     ['=ash can(灰入れ)', ['ash can']],
     ['=garbage can / =ash can', ['garbage can', 'ash can']],
+    ['=often =oftentimes', ['often', 'oftentimes']],
   ])('%s', (body, expected) => {
     expect(references(body)).toEqual(expected)
   })

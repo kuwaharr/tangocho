@@ -82,13 +82,20 @@ function findBases(text: string): string[] {
   return names.split(',').map((name) => name.trim())
 }
 
-// 「=garbage can」「=artist2」「=acquaintance 2」「=W(補足)」「=W《名》3」など
-const REFERENCE_PATTERN =
-  /^=\s*『?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' .,-]*?)』?\s*(?:\d+(?:,\d+)*)?\s*(?:\([^()]*\))?\s*(?:《[^》]*》\s*\d*)?$/
+// 「=」の後の「garbage can」「artist2」「acquaintance 2」「W(補足)」「W《名》3」など
+const TARGET_PATTERN =
+  /^『?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' .,-]*?)』?\s*(?:\d+(?:,\d+)*)?\s*(?:\([^()]*\))?\s*(?:《[^》]*》\s*\d*)?$/
 
 /** 語義の全体が他の語を指すだけなら、指している語を返す */
 function findReferences(text: string): string[] {
-  const match = REFERENCE_PATTERN.exec(text)
-  if (!match) return []
-  return match[1]!.split(',').map((name) => name.trim()).filter((name) => name !== '')
+  if (!text.startsWith('=')) return []
+
+  // 「=often =oftentimes」のように、1つの語義で複数の語を指すことがある
+  const matches = text.slice(1).trim().split(/\s+=\s*/).map((part) => TARGET_PATTERN.exec(part))
+  if (matches.some((match) => !match)) return []
+
+  return matches
+    .flatMap((match) => match![1]!.split(','))
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
 }
