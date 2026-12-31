@@ -1,7 +1,7 @@
-import type { InvalidLine, WordsError, WordsSuccess } from '../server/api-types.ts'
+import type { InvalidLine, LookupResult, WordsError, WordsSuccess } from '../server/api-types.ts'
 
 export type SubmitResult =
-  | { status: 'accepted'; words: string[] }
+  | { status: 'accepted'; results: LookupResult[] }
   | { status: 'invalid_lines'; lines: InvalidLine[] }
   | { status: 'no_words' }
   | { status: 'failed' }
@@ -17,7 +17,7 @@ export async function submitWords(text: string): Promise<SubmitResult> {
 
     if (response.ok) {
       const { results }: WordsSuccess = await response.json()
-      return { status: 'accepted', words: results.map((result) => result.input.word) }
+      return { status: 'accepted', results }
     }
 
     // サーバーに転送できないときは JSON ではない応答が返り、ここで例外になる

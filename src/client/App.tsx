@@ -1,4 +1,5 @@
 import { type SubmitEvent, useState } from 'react'
+import { LookupResults } from './LookupResults.tsx'
 import { type SubmitResult, submitWords } from './submit-words.ts'
 
 export function App() {
@@ -46,18 +47,8 @@ export function App() {
 
 function Result({ result }: { result: SubmitResult }) {
   switch (result.status) {
-    // 通信を確かめるための仮の表示。カードを作れるようになったら置き換える
     case 'accepted':
-      return (
-        <>
-          <p>受け付けた単語:</p>
-          <ul>
-            {result.words.map((word) => (
-              <li key={word}>{word}</li>
-            ))}
-          </ul>
-        </>
-      )
+      return <LookupResults results={result.results} />
     case 'invalid_lines':
       return (
         <>
