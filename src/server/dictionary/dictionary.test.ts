@@ -12,6 +12,7 @@ const dictionary = createDictionary([
   'Nasa\t人名',
   'ABC\t順1',
   'AbC\t順2',
+  'colour,color\t色',
   'run\t《自》走る',
   'read\t読む / readの過去分詞',
   'ran\t《動》runの過去形',
@@ -61,6 +62,13 @@ describe('大文字と小文字', () => {
       bases: [],
       defaultWord: word,
     })
+  })
+})
+
+describe('複数の見出し語', () => {
+  test.each(['colour', 'color'])('それぞれの語で引ける: %s', (word) => {
+    expect(dictionary.lookup(word).input).toMatchObject({ word, matchedWord: word })
+    expect(meanings(word)).toEqual(['色'])
   })
 })
 
@@ -171,6 +179,14 @@ describe('実際の辞書データ', () => {
     ['termini', 'terminus'],
   ])('補足の付いた変化形 %s', (word, base) => {
     expect(ejdict.lookup(word).defaultWord).toBe(base)
+  })
+
+  test('least は、他の意味もあるため選んだまま little を提案し、変化形の語義を除く', () => {
+    const { input, bases, defaultWord } = ejdict.lookup('least')
+
+    expect(defaultWord).toBe('least')
+    expect(bases.map((base) => base.word)).toEqual(['little'])
+    expect(input.candidates.some((c) => c.meaning.includes('littleの最上級'))).toBe(false)
   })
 
   test('monday', () => {

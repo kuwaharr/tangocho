@@ -65,6 +65,7 @@ describe('変化形の語義', () => {
     ['=had, haveの二人称単数・過去形', ['have']],
     ['=couldの二人称単数形', ['could']],
     ['(farの最上級)=farthest', ['far']],
+    ['(littleの最上級;比較級はless)', ['little']],
     ['『cilia』の単数形', ['cilia']],
   ])('%s', (body, expected) => {
     expect(bases(body)).toEqual(expected)
