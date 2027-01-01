@@ -30,10 +30,14 @@ describe('品詞と元にした候補', () => {
   test('候補の品詞が1つなら、その品詞を使う', async () => {
     expect(await createCard(entry([verb]), fakeClaude())).toEqual({
       word: 'polish',
-      partOfSpeech: 'v',
-      meaning: '磨く',
-      example: 'I polish my shoes.',
-      source: { word: 'polish', meaning: '…を『磨く』' },
+      meanings: [
+        {
+          partOfSpeech: 'v',
+          meaning: '磨く',
+          example: 'I polish my shoes.',
+          source: { word: 'polish', meaning: '…を『磨く』' },
+        },
+      ],
     })
   })
 
@@ -45,27 +49,27 @@ describe('品詞と元にした候補', () => {
     const ask = fakeClaude({ partOfSpeech: 'adj' })
     const card = await createCard(entry([{ partsOfSpeech, meaning: '意味' }]), ask)
 
-    expect(card.partOfSpeech).toBe('adj')
+    expect(card.meanings[0]?.partOfSpeech).toBe('adj')
   })
 
   test('番号で選ばれた候補を元にする', async () => {
     const other = { partsOfSpeech: ['n'], meaning: 'つや' }
     const card = await createCard(entry([verb, other]), fakeClaude({ candidateNumber: 2 }))
 
-    expect(card.source?.meaning).toBe('つや')
+    expect(card.meanings[0]?.source?.meaning).toBe('つや')
   })
 
   test('他の見出し語から取り出した候補は、その見出し語を元にした語にする', async () => {
     const despatch = { ...entry([verb], 'despatch'), sourceWord: 'dispatch' }
     const card = await createCard(despatch, fakeClaude())
 
-    expect(card).toMatchObject({ word: 'despatch', source: { word: 'dispatch' } })
+    expect(card).toMatchObject({ word: 'despatch', meanings: [{ source: { word: 'dispatch' } }] })
   })
 
   test('辞書にない単語では、元にした候補がない', async () => {
     const card = await createCard(entry([], 'apples'), fakeClaude({ candidateNumber: null }))
 
-    expect(card).toMatchObject({ word: 'apples', partOfSpeech: 'n', source: null })
+    expect(card).toMatchObject({ word: 'apples', meanings: [{ partOfSpeech: 'n', source: null }] })
   })
 })
 

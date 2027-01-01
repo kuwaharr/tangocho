@@ -56,12 +56,18 @@ export async function createCard(entry: Entry, ask: AskClaude): Promise<Card> {
   const dictionaryParts = candidate?.partsOfSpeech ?? []
   return {
     word,
-    // 辞書の品詞が1つに決まる場合は、辞書を優先する
-    partOfSpeech: dictionaryParts.length === 1 ? dictionaryParts[0]! : partOfSpeech,
-    meaning,
-    example,
-    source:
-      candidate && sourceWord !== null ? { word: sourceWord, meaning: candidate.meaning } : null,
+    meanings: [
+      {
+        // 辞書の品詞が1つに決まる場合は、辞書を優先する
+        partOfSpeech: dictionaryParts.length === 1 ? dictionaryParts[0]! : partOfSpeech,
+        meaning,
+        example,
+        source:
+          candidate && sourceWord !== null
+            ? { word: sourceWord, meaning: candidate.meaning }
+            : null,
+      },
+    ],
   }
 }
 

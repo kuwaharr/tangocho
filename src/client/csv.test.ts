@@ -1,17 +1,22 @@
 import { describe, expect, test } from 'vitest'
-import type { Card } from '../server/api-types.ts'
+import type { Card, Meaning } from '../server/api-types.ts'
 import { buildCsv, csvFileName } from './csv.ts'
 
 const HEADER = '#separator:Comma\n#html:false\n#columns:単語,品詞,意味,例文\n'
 
-function card(overrides: Partial<Card> = {}): Card {
+function card(overrides: Partial<Meaning & Pick<Card, 'word'>> = {}): Card {
+  const { word = 'polish', ...meaning } = overrides
   return {
-    word: 'polish',
-    partOfSpeech: 'v',
-    meaning: '磨く',
-    example: 'She polished her shoes.',
-    source: null,
-    ...overrides,
+    word,
+    meanings: [
+      {
+        partOfSpeech: 'v',
+        meaning: '磨く',
+        example: 'She polished her shoes.',
+        source: null,
+        ...meaning,
+      },
+    ],
   }
 }
 

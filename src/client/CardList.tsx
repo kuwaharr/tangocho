@@ -5,23 +5,28 @@ export function CardList({ cards }: { cards: Card[] }) {
   return (
     <>
       <h2>カード</h2>
-      {cards.map(({ word, partOfSpeech, meaning, example, source }) => (
+      {cards.map(({ word, meanings }) => (
         <article key={word}>
           <h3>{word}</h3>
-          <dl>
-            <dt>品詞</dt>
-            <dd>{partOfSpeech}</dd>
-            <dt>意味</dt>
-            <dd>{meaning}</dd>
-            <dt>例文</dt>
-            <dd lang="en">{example}</dd>
-          </dl>
-          {source ? (
-            <p>
-              元にした辞書の候補{source.word !== word && `（「${source.word}」の候補）`}:{' '}
-              {source.meaning}
-            </p>
-          ) : (
+          <ul>
+            {meanings.map(({ partOfSpeech, meaning, example, source }, index) => (
+              // 意味は並べ替えないため、順番を key にできる
+              <li key={index}>
+                <p>
+                  {partOfSpeech}. {meaning}
+                </p>
+                <p lang="en">{example}</p>
+                {source && (
+                  <p>
+                    元にした辞書の候補{source.word !== word && `（「${source.word}」の候補）`}:{' '}
+                    {source.meaning}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          {/* 辞書にない単語は、どの意味にも元の候補がない。注意はカードに1回だけ出す */}
+          {meanings.every(({ source }) => !source) && (
             <p>注意: 辞書にない単語のため、意味は辞書で裏付けられていません。</p>
           )}
         </article>

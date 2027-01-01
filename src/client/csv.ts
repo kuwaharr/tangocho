@@ -7,9 +7,10 @@ const HEADER = ['#separator:Comma', '#html:false', '#columns:単語,品詞,意�
 
 /** 1枚のカードを1行にして、設定行に続けて並べる。最後の行の後にも改行を付ける */
 export function buildCsv(cards: Card[]): string {
-  const rows = cards.map(({ word, partOfSpeech, meaning, example }) =>
-    [word, partOfSpeech, meaning, example].map(quote).join(','),
-  )
+  const rows = cards.map(({ word, meanings }) => {
+    const { partOfSpeech, meaning, example } = meanings[0]!
+    return [word, partOfSpeech, meaning, example].map(quote).join(',')
+  })
   return [...HEADER, ...rows].map((line) => `${line}\n`).join('')
 }
 
