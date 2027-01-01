@@ -83,7 +83,7 @@ function InputError({
     case 'invalid_lines':
       return (
         <>
-          <p>次の行を直してください。使える文字は、英字、ハイフン、アポストロフィです。</p>
+          <p>次の行を直してください。</p>
           <ul className="error-lines">
             {result.lines.map(({ line, text }) => (
               <li key={line}>
