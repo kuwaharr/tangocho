@@ -331,12 +331,3 @@ summary {
   margin-bottom: 0;
   font-size: 1.05rem;
 }
-
-/* 空欄の例文は、元の例文と区別できるように、枠と背景を付ける */
-.example.blanked {
-  margin-top: var(--space-s);
-  padding: 0.25rem var(--space-s);
-  background: var(--color-accent-soft);
-  border: 1px dashed var(--color-accent);
-  border-radius: var(--radius);
-}

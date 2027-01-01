@@ -15,9 +15,6 @@ export function CardList({ cards }: { cards: Card[] }) {
               <li key={index}>
                 <p className="meaning">{labeledMeaning(item)}</p>
                 <p className="example" lang="en">
-                  {item.example}
-                </p>
-                <p className="example blanked" lang="en">
                   {item.blankedExample}
                 </p>
                 {item.source && (
