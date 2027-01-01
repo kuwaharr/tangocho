@@ -8,20 +8,26 @@ function entry(candidates: Candidate[], word = 'polish'): Entry {
 }
 
 type Reply = Awaited<ReturnType<AskClaude>>
-type Output = NonNullable<Reply['parsed_output']>
+type Output = NonNullable<Reply['parsed_output']>['meanings'][number]
 
-/** 決めた内容を返す、Claude の代わり */
+function meaningReply(output: Partial<Output> = {}): Output {
+  return {
+    candidateNumber: 1,
+    partOfSpeech: 'n',
+    meaning: '磨く',
+    example: 'I polish my shoes.',
+    ...output,
+  }
+}
+
+/** 決めた意味の一覧を返す、Claude の代わり */
+function fakeMeanings(meanings: Output[], stop_reason = 'end_turn'): AskClaude {
+  return async () => ({ stop_reason, parsed_output: { meanings } })
+}
+
+/** 意味を1つだけ返す、Claude の代わり */
 function fakeClaude(output: Partial<Output> = {}, stop_reason = 'end_turn'): AskClaude {
-  return async () => ({
-    stop_reason,
-    parsed_output: {
-      candidateNumber: 1,
-      partOfSpeech: 'n',
-      meaning: '磨く',
-      example: 'I polish my shoes.',
-      ...output,
-    },
-  })
+  return fakeMeanings([meaningReply(output)], stop_reason)
 }
 
 const verb = { partsOfSpeech: ['v'], meaning: '…を『磨く』' }
@@ -70,6 +76,81 @@ describe('品詞と元にした候補', () => {
     const card = await createCard(entry([], 'apples'), fakeClaude({ candidateNumber: null }))
 
     expect(card).toMatchObject({ word: 'apples', meanings: [{ partOfSpeech: 'n', source: null }] })
+  })
+})
+
+describe('複数の意味', () => {
+  const noun = { partsOfSpeech: ['n'], meaning: 'つや' }
+
+  test('品詞の違う意味を、順番を保ち、意味ごとの元の候補と合わせて返す', async () => {
+    const ask = fakeMeanings([
+      meaningReply({ candidateNumber: 2, meaning: 'つや、光沢', example: 'It has a polish.' }),
+      meaningReply({ candidateNumber: 1, partOfSpeech: 'v', meaning: '磨く' }),
+    ])
+    const card = await createCard(entry([verb, noun]), ask)
+
+    expect(card.meanings).toEqual([
+      {
+        partOfSpeech: 'n',
+        meaning: 'つや、光沢',
+        example: 'It has a polish.',
+        source: { word: 'polish', meaning: 'つや' },
+      },
+      {
+        partOfSpeech: 'v',
+        meaning: '磨く',
+        example: 'I polish my shoes.',
+        source: { word: 'polish', meaning: '…を『磨く』' },
+      },
+    ])
+  })
+
+  test('2つの意味が同じ候補を元にしてもよい', async () => {
+    const ask = fakeMeanings([meaningReply(), meaningReply({ meaning: '洗練させる' })])
+    const card = await createCard(entry([verb]), ask)
+
+    expect(card.meanings.map(({ source }) => source?.meaning)).toEqual([
+      '…を『磨く』',
+      '…を『磨く』',
+    ])
+  })
+
+  test('4個以上なら、先頭の3つを使う', async () => {
+    const ask = fakeMeanings(['一', '二', '三', '四'].map((meaning) => meaningReply({ meaning })))
+    const card = await createCard(entry([verb]), ask)
+
+    expect(card.meanings.map(({ meaning }) => meaning)).toEqual(['一', '二', '三'])
+  })
+
+  test('辞書にない単語も、複数の意味を持てる', async () => {
+    const reply = meaningReply({ candidateNumber: null })
+    const card = await createCard(entry([], 'apples'), fakeMeanings([reply, reply]))
+
+    expect(card.meanings.map(({ source }) => source)).toEqual([null, null])
+  })
+
+  test('意味と例文の中の改行は、空白に置き換える', async () => {
+    const ask = fakeClaude({ meaning: '磨く\nつやを出す\n', example: 'I polish.\r\n\nIt shines.' })
+    const card = await createCard(entry([verb]), ask)
+
+    expect(card.meanings[0]).toMatchObject({
+      meaning: '磨く つやを出す',
+      example: 'I polish. It shines.',
+    })
+  })
+
+  test('意味が0個なら失敗にする', async () => {
+    await expect(createCard(entry([verb]), fakeMeanings([]))).rejects.toThrow('意味がありません')
+  })
+
+  test.each([
+    ['空の意味', { meaning: '' }, '空'],
+    ['改行だけの例文', { example: '\n' }, '空'],
+    ['範囲外の番号', { candidateNumber: 2 }, '番号'],
+  ])('一部の意味だけが%sでも、カードを作らない', async (_name, output, message) => {
+    const ask = fakeMeanings([meaningReply(), meaningReply(output)])
+
+    await expect(createCard(entry([verb]), ask)).rejects.toThrow(message)
   })
 })
 

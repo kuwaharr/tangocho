@@ -20,10 +20,9 @@ afterEach(() => {
 const succeed: AskClaude = async () => ({
   stop_reason: 'end_turn',
   parsed_output: {
-    candidateNumber: 1,
-    partOfSpeech: 'n',
-    meaning: 'リンゴ',
-    example: 'I eat an apple.',
+    meanings: [
+      { candidateNumber: 1, partOfSpeech: 'n', meaning: 'リンゴ', example: 'I eat an apple.' },
+    ],
   },
 })
 
