@@ -69,7 +69,7 @@ function Candidates({ entry }: { entry: Entry }) {
       )}
       {sourceWord !== matchedWord && <p className="note">「{sourceWord}」の意味を使っています。</p>}
       <details>
-        <summary>辞書の候補（{candidates.length}件）</summary>
+        <summary>辞書からの候補（{candidates.length}件）</summary>
         <ul>
           {candidates.map(({ partsOfSpeech, meaning }, index) => (
             // 候補は並べ替えないため、順番を key にできる
