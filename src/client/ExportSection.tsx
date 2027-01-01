@@ -22,7 +22,7 @@ export function ExportSection({ cards, missingCount, isCreating }: Props) {
           CSV を出力
         </button>
       </p>
-      {missingCount > 0 && <p>カードがなく、CSV に含まれない単語: {missingCount}語</p>}
+      {missingCount > 0 && <p className="note">カードがなく、CSV に含まれない単語: {missingCount}語</p>}
     </>
   )
 }

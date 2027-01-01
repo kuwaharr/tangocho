@@ -1,0 +1,268 @@
+/* 色と余白の値は、ここにまとめる。調整するときは、この値を変える */
+:root {
+  color-scheme: light;
+
+  --color-page: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-text: #1f2933;
+  --color-muted: #52606d;
+  --color-border: #d3d8de;
+  --color-accent: #1d4ed8;
+  --color-accent-dark: #1e3a8a;
+  --color-accent-soft: #eef2ff;
+  --color-disabled-bg: #e5e7eb;
+  --color-disabled-text: #6b7280;
+  --color-notice-bg: #fff7e6;
+  --color-notice-border: #b45309;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #b91c1c;
+
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --radius: 8px;
+  /* 画面全体の幅の上限と、左の列の幅 */
+  --content-width: 72rem;
+  --side-width: 22rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: var(--space-l) var(--space-m);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 var(--space-m);
+  font-size: 1.6rem;
+}
+
+p,
+ul {
+  margin: var(--space-s) 0;
+}
+
+/*
+ * 左に入力と操作、右に単語の確認を並べる。カードは、この枠の下に表示する。
+ * 2行目を 1fr にすると、右の列が長くても、入力と操作の間が空かない
+ */
+.layout {
+  display: grid;
+  grid-template-columns: var(--side-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--space-l);
+  margin-bottom: var(--space-l);
+}
+
+.input {
+  grid-area: 1 / 1;
+}
+
+.actions {
+  grid-area: 2 / 1;
+  /* 単語が多くても、ボタンが見える位置に残る */
+  position: sticky;
+  top: var(--space-m);
+  align-self: start;
+  max-height: calc(100vh - 2 * var(--space-m));
+  overflow-y: auto;
+}
+
+.check {
+  grid-area: 1 / 2 / span 2;
+}
+
+/* 幅が狭い場合は1列にして、入力、確認、操作、カードの順に並べる */
+@media (max-width: 52rem) {
+  .layout {
+    display: block;
+  }
+
+  .step {
+    margin-bottom: var(--space-l);
+  }
+
+  .actions {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* 作業の区切り */
+.step {
+  padding: var(--space-l);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.step > h2 {
+  margin: 0 0 var(--space-m);
+  padding-bottom: var(--space-s);
+  border-bottom: 2px solid var(--color-accent);
+  font-size: 1.25rem;
+}
+
+/* 入力 */
+textarea {
+  display: block;
+  width: 100%;
+  padding: var(--space-s);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+button {
+  padding: var(--space-s) var(--space-l);
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: #ffffff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-accent-dark);
+  border-color: var(--color-accent-dark);
+}
+
+button:disabled {
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+button.secondary:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
+/* キーボードで選んでいる場所 */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* 単語の確認 */
+.word {
+  padding: var(--space-s) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.word:last-child {
+  border-bottom: none;
+}
+
+.word h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.word label {
+  display: inline-block;
+  margin-right: var(--space-m);
+  cursor: pointer;
+}
+
+summary {
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+details ul {
+  font-size: 0.9rem;
+}
+
+/* 注意と失敗。色だけでなく、文言でも伝える */
+.notice,
+.error {
+  padding: var(--space-s) var(--space-m);
+  border-left: 4px solid;
+}
+
+.notice {
+  background: var(--color-notice-bg);
+  border-color: var(--color-notice-border);
+}
+
+.error {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  /* URL のような空白のない長い文字列も、枠の中で折り返す */
+  overflow-wrap: anywhere;
+}
+
+.error h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* カード */
+.card {
+  margin-bottom: var(--space-m);
+  padding: var(--space-m) var(--space-l);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.card ul {
+  padding: 0;
+  list-style: none;
+}
+
+.card li + li {
+  margin-top: var(--space-m);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--color-border);
+}
+
+.meaning {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+.example {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+
+/* 空欄の例文は、元の例文と区別できるように、枠と背景を付ける */
+.example.blanked {
+  margin-top: var(--space-s);
+  padding: 0.25rem var(--space-s);
+  background: var(--color-accent-soft);
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius);
+}
