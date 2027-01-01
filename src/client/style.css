@@ -269,6 +269,11 @@ summary {
   font-size: 0.9rem;
 }
 
+/* 「【」は左半分が空白で、点との間が広く見えるため、詰める */
+.parts-of-speech {
+  margin-left: -0.5em;
+}
+
 /* 注意と失敗。色だけでなく、文言でも伝える */
 .notice,
 .error {

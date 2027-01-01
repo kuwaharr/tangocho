@@ -115,7 +115,9 @@ function CandidateList({ candidates }: { candidates: Entry['candidates'] }) {
       {candidates.map(({ partsOfSpeech, meaning }, index) => (
         // 候補は並べ替えないため、順番を key にできる
         <li key={index}>
-          {partsOfSpeech.length > 0 && `【${partsOfSpeech.join('・')}】`}
+          {partsOfSpeech.length > 0 && (
+            <span className="parts-of-speech">【{partsOfSpeech.join('・')}】</span>
+          )}
           {meaning}
         </li>
       ))}
