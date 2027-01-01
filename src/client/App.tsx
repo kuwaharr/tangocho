@@ -34,8 +34,6 @@ export function App() {
             </p>
             <textarea
               id="words"
-              rows={10}
-              cols={40}
               spellCheck={false}
               autoCapitalize="off"
               value={text}
