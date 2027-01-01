@@ -82,7 +82,7 @@ describe('変化形', () => {
       word: 'ran',
       matchedWord: 'ran',
       sourceWord: 'run',
-      candidates: [{ partsOfSpeech: ['動詞'], meaning: '走る' }],
+      candidates: [{ partsOfSpeech: ['v'], meaning: '走る' }],
     })
   })
 
@@ -157,7 +157,7 @@ describe('実際の辞書データ', () => {
   test('run', () => {
     const { input, bases } = ejdict.lookup('run')
     expect(input).toMatchObject({ matchedWord: 'run', sourceWord: 'run' })
-    expect(input.candidates[0]?.partsOfSpeech).toEqual(['動詞'])
+    expect(input.candidates[0]?.partsOfSpeech).toEqual(['v'])
     expect(bases).toEqual([])
   })
 

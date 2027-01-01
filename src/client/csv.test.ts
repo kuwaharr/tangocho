@@ -7,7 +7,7 @@ const HEADER = '#separator:Comma\n#html:false\n#columns:単語,品詞,意味,例
 function card(overrides: Partial<Card> = {}): Card {
   return {
     word: 'polish',
-    partOfSpeech: '動詞',
+    partOfSpeech: 'v',
     meaning: '磨く',
     example: 'She polished her shoes.',
     source: null,
@@ -19,20 +19,20 @@ describe('buildCsv', () => {
   test('設定行に続けて、カードを渡した順に、単語、品詞、意味、例文の列で並べる', () => {
     const csv = buildCsv([
       card(),
-      card({ word: 'apple', partOfSpeech: '名詞', meaning: 'りんご', example: 'I ate an apple.' }),
+      card({ word: 'apple', partOfSpeech: 'n', meaning: 'りんご', example: 'I ate an apple.' }),
     ])
 
     expect(csv).toBe(
       HEADER +
-        '"polish","動詞","磨く","She polished her shoes."\n' +
-        '"apple","名詞","りんご","I ate an apple."\n',
+        '"polish","v","磨く","She polished her shoes."\n' +
+        '"apple","n","りんご","I ate an apple."\n',
     )
   })
 
   test('カンマと改行は引用符の中にそのまま残し、二重引用符は2つ重ねる', () => {
     const csv = buildCsv([card({ meaning: '言う,述べる', example: 'He said, "Hello."\nThen left.' })])
 
-    expect(csv).toBe(HEADER + '"polish","動詞","言う,述べる","He said, ""Hello.""\nThen left."\n')
+    expect(csv).toBe(HEADER + '"polish","v","言う,述べる","He said, ""Hello.""\nThen left."\n')
   })
 
   test('元にした辞書の候補は出力しない', () => {

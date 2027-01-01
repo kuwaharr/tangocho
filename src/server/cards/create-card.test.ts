@@ -16,7 +16,7 @@ function fakeClaude(output: Partial<Output> = {}, stop_reason = 'end_turn'): Ask
     stop_reason,
     parsed_output: {
       candidateNumber: 1,
-      partOfSpeech: '名詞',
+      partOfSpeech: 'n',
       meaning: '磨く',
       example: 'I polish my shoes.',
       ...output,
@@ -24,13 +24,13 @@ function fakeClaude(output: Partial<Output> = {}, stop_reason = 'end_turn'): Ask
   })
 }
 
-const verb = { partsOfSpeech: ['動詞'], meaning: '…を『磨く』' }
+const verb = { partsOfSpeech: ['v'], meaning: '…を『磨く』' }
 
 describe('品詞と元にした候補', () => {
   test('候補の品詞が1つなら、その品詞を使う', async () => {
     expect(await createCard(entry([verb]), fakeClaude())).toEqual({
       word: 'polish',
-      partOfSpeech: '動詞',
+      partOfSpeech: 'v',
       meaning: '磨く',
       example: 'I polish my shoes.',
       source: { word: 'polish', meaning: '…を『磨く』' },
@@ -38,18 +38,18 @@ describe('品詞と元にした候補', () => {
   })
 
   test.each([
-    ['複数', ['名詞', '動詞']],
+    ['複数', ['n', 'v']],
     ['なし', []],
   ])('候補の品詞が%sなら、Claude が決めたものを使う', async (_name, partsOfSpeech) => {
     // 候補の先頭の品詞と違う答えにして、どちらを使ったか区別できるようにする
-    const ask = fakeClaude({ partOfSpeech: '形容詞' })
+    const ask = fakeClaude({ partOfSpeech: 'adj' })
     const card = await createCard(entry([{ partsOfSpeech, meaning: '意味' }]), ask)
 
-    expect(card.partOfSpeech).toBe('形容詞')
+    expect(card.partOfSpeech).toBe('adj')
   })
 
   test('番号で選ばれた候補を元にする', async () => {
-    const other = { partsOfSpeech: ['名詞'], meaning: 'つや' }
+    const other = { partsOfSpeech: ['n'], meaning: 'つや' }
     const card = await createCard(entry([verb, other]), fakeClaude({ candidateNumber: 2 }))
 
     expect(card.source?.meaning).toBe('つや')
@@ -65,7 +65,7 @@ describe('品詞と元にした候補', () => {
   test('辞書にない単語では、元にした候補がない', async () => {
     const card = await createCard(entry([], 'apples'), fakeClaude({ candidateNumber: null }))
 
-    expect(card).toMatchObject({ word: 'apples', partOfSpeech: '名詞', source: null })
+    expect(card).toMatchObject({ word: 'apples', partOfSpeech: 'n', source: null })
   })
 })
 
@@ -78,7 +78,7 @@ describe('依頼の内容', () => {
       return fakeClaude()(request)
     })
 
-    expect(prompt).toBe('単語: ran\n見出し語: run\n辞書の候補:\n1. 【動詞】…を『磨く』')
+    expect(prompt).toBe('単語: ran\n見出し語: run\n辞書の候補:\n1. 【v】…を『磨く』')
   })
 })
 
