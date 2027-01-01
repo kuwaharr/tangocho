@@ -13,6 +13,7 @@ function card(overrides: Partial<Meaning & Pick<Card, 'word'>> = {}): Card {
         partOfSpeech: 'v',
         meaning: '磨く',
         example: 'She polished her shoes.',
+        blankedExample: 'She _ed her shoes.',
         source: null,
         ...meaning,
       },
@@ -45,9 +46,9 @@ describe('buildCsv', () => {
       {
         word: 'polish',
         meanings: [
-          { partOfSpeech: 'v', meaning: '磨く、つやを出す', example: 'One.', source: null },
-          { partOfSpeech: 'v', meaning: '洗練させる', example: 'Two.', source: null },
-          { partOfSpeech: 'n', meaning: 'つや出し剤、光沢', example: 'Three.', source: null },
+          { partOfSpeech: 'v', meaning: '磨く、つやを出す', example: 'One.', blankedExample: 'One _.', source: null },
+          { partOfSpeech: 'v', meaning: '洗練させる', example: 'Two.', blankedExample: 'Two _.', source: null },
+          { partOfSpeech: 'n', meaning: 'つや出し剤、光沢', example: 'Three.', blankedExample: 'Three _.', source: null },
         ],
       },
     ])
