@@ -24,21 +24,12 @@ pnpm install
 
 ## API キーの用意
 
-カードの作成には Claude API を使います。
-API の利用には費用がかかります。
-単語の入力と辞書の検索は、API キーがなくても使えます。
-
-1. [Claude Console](https://platform.claude.com/) でアカウントを作り、支払いの設定をして、API キーを作ります。
-2. このリポジトリの最上位のディレクトリに `.env` という名前のファイルを作り、次の1行を書きます。`...` の部分は、作ったキーに置き換えます。
+カードの作成には Claude API を使い、利用には費用がかかります。
+[Claude Console](https://platform.claude.com/) で API キーを作り、最上位のディレクトリの `.env` に書きます。
 
 ```sh
 ANTHROPIC_API_KEY=...
 ```
-
-API キーは他人に見せたり、コミットしたりしないでください。
-`.env` は Git の対象外にしてあります。
-`.env` を変えた場合は、`pnpm dev` を起動し直してください。
-ターミナルの環境変数に `ANTHROPIC_API_KEY` が設定されていると、`.env` より優先されます。
 
 ## 起動
 
