@@ -1,5 +1,6 @@
-import { type SubmitEvent, useState } from 'react'
+import { type SubmitEvent, useRef, useState } from 'react'
 import { LookupResults } from './LookupResults.tsx'
+import { selectLine } from './select-line.ts'
 import { type SubmitResult, submitWords } from './submit-words.ts'
 
 export function App() {
@@ -8,6 +9,8 @@ export function App() {
   const [result, setResult] = useState<SubmitResult | null>(null)
   // カードを表示する場所。左の操作の区切りがカードに重ならないように、2列の枠の外に置く
   const [cardArea, setCardArea] = useState<HTMLDivElement | null>(null)
+
+  const textarea = useRef<HTMLTextAreaElement>(null)
 
   async function handleSubmit(event: SubmitEvent) {
     // ブラウザの標準の動作（ページの再読み込み）を止める
@@ -34,6 +37,7 @@ export function App() {
             </p>
             <textarea
               id="words"
+              ref={textarea}
               spellCheck={false}
               autoCapitalize="off"
               value={text}
@@ -48,7 +52,10 @@ export function App() {
           <div aria-live="polite">
             {result && result.status !== 'accepted' && (
               <div className="error">
-                <InputError result={result} />
+                <InputError
+                  result={result}
+                  onSelectLine={(line) => selectLine(textarea.current!, line)}
+                />
               </div>
             )}
           </div>
@@ -65,16 +72,24 @@ export function App() {
 }
 
 /** 単語を受け付けられなかった理由 */
-function InputError({ result }: { result: Exclude<SubmitResult, { status: 'accepted' }> }) {
+function InputError({
+  result,
+  onSelectLine,
+}: {
+  result: Exclude<SubmitResult, { status: 'accepted' }>
+  onSelectLine: (line: number) => void
+}) {
   switch (result.status) {
     case 'invalid_lines':
       return (
         <>
           <p>次の行を直してください。使える文字は、英字、ハイフン、アポストロフィです。</p>
-          <ul>
+          <ul className="error-lines">
             {result.lines.map(({ line, text }) => (
               <li key={line}>
-                {line}行目: {text}
+                <button type="button" className="line-link" onClick={() => onSelectLine(line)}>
+                  {line}. {text}
+                </button>
               </li>
             ))}
           </ul>

@@ -189,6 +189,31 @@ button.main-action {
   padding-inline: var(--space-s);
 }
 
+/* 入力の誤りの行。普段は文字だけを見せ、マウスを重ねると下線で押せることを示す */
+.error-lines {
+  padding: 0;
+  list-style: none;
+}
+
+.error-lines li + li {
+  margin-top: var(--space-s);
+}
+
+button.line-link {
+  width: 100%;
+  padding: 0.25rem var(--space-s);
+  background: none;
+  border: none;
+  color: var(--color-error-border);
+  font-weight: normal;
+  text-align: left;
+}
+
+button.line-link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
 /* キーボードで選んでいる場所 */
 :focus-visible {
   outline: 3px solid var(--color-accent);
