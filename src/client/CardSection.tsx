@@ -23,7 +23,7 @@ type Props = {
   onProgress: (progress: Props['progress']) => void
 }
 
-/** 「カードを作る」ボタンと、作ったカード */
+/** 「カードを作る」「CSV を出力」の操作の区切りと、作ったカードの区切り */
 export function CardSection({ words, progress, onProgress }: Props) {
   // 登録する単語から外れた語のカードも残し、選び直したときに作り直さない
   const [cards, setCards] = useState<ReadonlyMap<string, Card>>(new Map())
@@ -68,53 +68,57 @@ export function CardSection({ words, progress, onProgress }: Props) {
 
   return (
     <>
-      <p>
-        <button
-          type="button"
-          disabled={progress !== null || remaining.length === 0}
-          onClick={() => create(remaining)}
-        >
-          カードを作る
-        </button>
-      </p>
-      {progress && (
-        <p role="status">
-          作成中: {progress.done} / {progress.total}
+      <section className="step actions">
+        <h2>カードの作成と出力</h2>
+        <p>登録する単語: {words.length}語</p>
+        <p>
+          <button
+            type="button"
+            disabled={progress !== null || remaining.length === 0}
+            onClick={() => create(remaining)}
+          >
+            カードを作る
+          </button>
         </p>
-      )}
-      {failed.length > 0 && (
-        <div className="error">
-          <h3>作れなかった単語</h3>
-          {failed.some((word) => failures.get(word) === 'authentication_failed') && (
-            <p>
-              <code>.env</code> の <code>ANTHROPIC_API_KEY</code> の設定を確かめて、
-              <code>pnpm dev</code> を起動し直してください。
-            </p>
-          )}
-          <ul>
-            {failed.map((word) => (
-              <li key={word}>
-                {word}: {REASONS[failures.get(word)!]}
-              </li>
-            ))}
-          </ul>
-          <p>
-            <button
-              type="button"
-              className="secondary"
-              disabled={progress !== null}
-              onClick={() => create(failed)}
-            >
-              失敗した単語をやり直す
-            </button>
+        {progress && (
+          <p role="status">
+            作成中: {progress.done} / {progress.total}
           </p>
-        </div>
-      )}
-      <ExportSection
-        cards={shownCards}
-        missingCount={remaining.length}
-        isCreating={progress !== null}
-      />
+        )}
+        {failed.length > 0 && (
+          <div className="error">
+            <h3>作れなかった単語</h3>
+            {failed.some((word) => failures.get(word) === 'authentication_failed') && (
+              <p>
+                <code>.env</code> の <code>ANTHROPIC_API_KEY</code> の設定を確かめて、
+                <code>pnpm dev</code> を起動し直してください。
+              </p>
+            )}
+            <ul>
+              {failed.map((word) => (
+                <li key={word}>
+                  {word}: {REASONS[failures.get(word)!]}
+                </li>
+              ))}
+            </ul>
+            <p>
+              <button
+                type="button"
+                className="secondary"
+                disabled={progress !== null}
+                onClick={() => create(failed)}
+              >
+                失敗した単語をやり直す
+              </button>
+            </p>
+          </div>
+        )}
+        <ExportSection
+          cards={shownCards}
+          missingCount={remaining.length}
+          isCreating={progress !== null}
+        />
+      </section>
       {shownCards.length > 0 && <CardList cards={shownCards} />}
     </>
   )

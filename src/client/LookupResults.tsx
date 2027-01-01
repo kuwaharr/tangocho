@@ -11,7 +11,7 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
 
   return (
     <>
-      <section className="step">
+      <section className="step check">
         <h2>単語の確認</h2>
         {results.map((result) => {
           const { input, bases } = result
@@ -45,11 +45,7 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
         })}
       </section>
 
-      <section className="step">
-        <h2>カードの作成と出力</h2>
-        <p>登録する単語: {words.length}語</p>
-        <CardSection words={words} progress={progress} onProgress={setProgress} />
-      </section>
+      <CardSection words={words} progress={progress} onProgress={setProgress} />
     </>
   )
 }

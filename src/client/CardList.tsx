@@ -4,11 +4,11 @@ import { labeledMeaning } from './meaning-label.ts'
 /** 作ったカードを表示する。表示だけを行い、編集はできない */
 export function CardList({ cards }: { cards: Card[] }) {
   return (
-    <div className="cards">
-      <h3>カード</h3>
+    <section className="step cards">
+      <h2>カード</h2>
       {cards.map(({ word, meanings }) => (
         <article key={word} className="card">
-          <h4>{word}</h4>
+          <h3>{word}</h3>
           <ul>
             {meanings.map((item, index) => (
               // 意味は並べ替えないため、順番を key にできる
@@ -36,6 +36,6 @@ export function CardList({ cards }: { cards: Card[] }) {
           )}
         </article>
       ))}
-    </div>
+    </section>
   )
 }

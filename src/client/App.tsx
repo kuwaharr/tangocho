@@ -22,38 +22,41 @@ export function App() {
     <main>
       <h1>tangocho</h1>
 
-      <section className="step">
-        <h2>単語の入力</h2>
-        <form onSubmit={handleSubmit}>
-          <p>
-            <label htmlFor="words">英単語（1行に1つ）</label>
-          </p>
-          <textarea
-            id="words"
-            rows={10}
-            cols={40}
-            spellCheck={false}
-            autoCapitalize="off"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <p>
-            <button type="submit" disabled={isSending}>
-              {isSending ? '送信中' : '送信'}
-            </button>
-          </p>
-        </form>
-        <div aria-live="polite">
-          {result && result.status !== 'accepted' && (
-            <div className="error">
-              <InputError result={result} />
-            </div>
-          )}
-        </div>
-      </section>
+      {/* 左に入力と操作、右に単語の確認、下にカードを並べる（style.css の .layout） */}
+      <div className="layout">
+        <section className="step input">
+          <h2>単語の入力</h2>
+          <form onSubmit={handleSubmit}>
+            <p>
+              <label htmlFor="words">英単語（1行に1つ）</label>
+            </p>
+            <textarea
+              id="words"
+              rows={10}
+              cols={40}
+              spellCheck={false}
+              autoCapitalize="off"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <p>
+              <button type="submit" disabled={isSending}>
+                {isSending ? '送信中' : '送信'}
+              </button>
+            </p>
+          </form>
+          <div aria-live="polite">
+            {result && result.status !== 'accepted' && (
+              <div className="error">
+                <InputError result={result} />
+              </div>
+            )}
+          </div>
+        </section>
 
-      {/* 単語の確認と、カードの作成と出力。受け付けた場合だけ表示する */}
-      {result?.status === 'accepted' && <LookupResults results={result.results} />}
+        {/* 単語の確認、操作、カード。受け付けた場合だけ表示する */}
+        {result?.status === 'accepted' && <LookupResults results={result.results} />}
+      </div>
     </main>
   )
 }

@@ -21,8 +21,9 @@
   --space-m: 1rem;
   --space-l: 1.5rem;
   --radius: 8px;
-  /* 1行が長くなりすぎない幅 */
-  --content-width: 44rem;
+  /* 画面全体の幅の上限と、左の列の幅 */
+  --content-width: 72rem;
+  --side-width: 22rem;
 }
 
 * {
@@ -53,9 +54,57 @@ ul {
   margin: var(--space-s) 0;
 }
 
+/*
+ * 左に入力と操作、右に単語の確認、下にカードを並べる。
+ * 2行目を 1fr にすると、右の列が長くても、入力と操作の間が空かない
+ */
+.layout {
+  display: grid;
+  grid-template-columns: var(--side-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-l);
+}
+
+.input {
+  grid-area: 1 / 1;
+}
+
+.actions {
+  grid-area: 2 / 1;
+  /* 単語が多くても、ボタンが見える位置に残る */
+  position: sticky;
+  top: var(--space-m);
+  align-self: start;
+  max-height: calc(100vh - 2 * var(--space-m));
+  overflow-y: auto;
+}
+
+.check {
+  grid-area: 1 / 2 / span 2;
+}
+
+.cards {
+  grid-area: 3 / 1 / auto / -1;
+}
+
+/* 幅が狭い場合は1列にして、入力、確認、操作、カードの順に並べる */
+@media (max-width: 52rem) {
+  .layout {
+    display: block;
+  }
+
+  .step {
+    margin-bottom: var(--space-l);
+  }
+
+  .actions {
+    position: static;
+    max-height: none;
+  }
+}
+
 /* 作業の区切り */
 .step {
-  margin-bottom: var(--space-l);
   padding: var(--space-l);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -177,10 +226,6 @@ details ul {
 }
 
 /* カード */
-.cards > h3 {
-  margin: var(--space-l) 0 var(--space-s);
-}
-
 .card {
   margin-bottom: var(--space-m);
   padding: var(--space-m) var(--space-l);
@@ -188,7 +233,7 @@ details ul {
   border-radius: var(--radius);
 }
 
-.card h4 {
+.card h3 {
   margin: 0;
   font-size: 1.5rem;
 }
