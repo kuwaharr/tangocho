@@ -6,7 +6,15 @@ const success = (word: string): CardResult => ({
   ok: true,
   card: {
     word,
-    meanings: [{ partOfSpeech: 'n', meaning: '意味', example: 'An example.', source: null }],
+    meanings: [
+      {
+        partOfSpeech: 'n',
+        meaning: '意味',
+        example: 'An example.',
+        blankedExample: 'An _.',
+        source: null,
+      },
+    ],
   },
 })
 

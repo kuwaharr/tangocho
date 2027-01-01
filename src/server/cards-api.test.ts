@@ -21,7 +21,14 @@ const succeed: AskClaude = async () => ({
   stop_reason: 'end_turn',
   parsed_output: {
     meanings: [
-      { candidateNumber: 1, partOfSpeech: 'n', meaning: 'リンゴ', example: 'I eat an apple.' },
+      {
+        candidateNumber: 1,
+        partOfSpeech: 'n',
+        meaning: 'リンゴ',
+        example: 'I eat an apple.',
+        usedForm: 'apple',
+        blank: '_',
+      },
     ],
   },
 })
@@ -57,6 +64,7 @@ test('辞書を引き直して、カードを返す', async () => {
           partOfSpeech: 'n',
           meaning: 'リンゴ',
           example: 'I eat an apple.',
+          blankedExample: 'I eat an _.',
           source: { word: 'apple', meaning: expect.stringContaining('リンゴ') },
         },
       ],

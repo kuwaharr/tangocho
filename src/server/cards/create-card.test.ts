@@ -16,6 +16,8 @@ function meaningReply(output: Partial<Output> = {}): Output {
     partOfSpeech: 'n',
     meaning: '磨く',
     example: 'I polish my shoes.',
+    usedForm: 'polish',
+    blank: '_',
     ...output,
   }
 }
@@ -30,6 +32,11 @@ function fakeClaude(output: Partial<Output> = {}, stop_reason = 'end_turn'): Ask
   return fakeMeanings([meaningReply(output)], stop_reason)
 }
 
+/** 例文でその単語を使う場合の、例文と使った形 */
+function using(word: string): Partial<Output> {
+  return { example: `I ${word} it.`, usedForm: word }
+}
+
 const verb = { partsOfSpeech: ['v'], meaning: '…を『磨く』' }
 
 describe('品詞と元にした候補', () => {
@@ -41,6 +48,7 @@ describe('品詞と元にした候補', () => {
           partOfSpeech: 'v',
           meaning: '磨く',
           example: 'I polish my shoes.',
+          blankedExample: 'I _ my shoes.',
           source: { word: 'polish', meaning: '…を『磨く』' },
         },
       ],
@@ -67,13 +75,14 @@ describe('品詞と元にした候補', () => {
 
   test('他の見出し語から取り出した候補は、その見出し語を元にした語にする', async () => {
     const despatch = { ...entry([verb], 'despatch'), sourceWord: 'dispatch' }
-    const card = await createCard(despatch, fakeClaude())
+    const card = await createCard(despatch, fakeClaude(using('despatch')))
 
     expect(card).toMatchObject({ word: 'despatch', meanings: [{ source: { word: 'dispatch' } }] })
   })
 
   test('辞書にない単語では、元にした候補がない', async () => {
-    const card = await createCard(entry([], 'apples'), fakeClaude({ candidateNumber: null }))
+    const ask = fakeClaude({ candidateNumber: null, ...using('apples') })
+    const card = await createCard(entry([], 'apples'), ask)
 
     expect(card).toMatchObject({ word: 'apples', meanings: [{ partOfSpeech: 'n', source: null }] })
   })
@@ -94,12 +103,14 @@ describe('複数の意味', () => {
         partOfSpeech: 'n',
         meaning: 'つや、光沢',
         example: 'It has a polish.',
+        blankedExample: 'It has a _.',
         source: { word: 'polish', meaning: 'つや' },
       },
       {
         partOfSpeech: 'v',
         meaning: '磨く',
         example: 'I polish my shoes.',
+        blankedExample: 'I _ my shoes.',
         source: { word: 'polish', meaning: '…を『磨く』' },
       },
     ])
@@ -123,10 +134,23 @@ describe('複数の意味', () => {
   })
 
   test('辞書にない単語も、複数の意味を持てる', async () => {
-    const reply = meaningReply({ candidateNumber: null })
+    const reply = meaningReply({ candidateNumber: null, ...using('apples') })
     const card = await createCard(entry([], 'apples'), fakeMeanings([reply, reply]))
 
     expect(card.meanings.map(({ source }) => source)).toEqual([null, null])
+  })
+
+  test('意味ごとに、空欄の例文を作る', async () => {
+    const ask = fakeMeanings([
+      meaningReply({ example: 'He polished it.', usedForm: 'polished', blank: '_ed' }),
+      meaningReply({ example: 'She is polishing it.', usedForm: 'polishing', blank: '_ing' }),
+    ])
+    const card = await createCard(entry([verb]), ask)
+
+    expect(card.meanings.map(({ blankedExample }) => blankedExample)).toEqual([
+      'He _ed it.',
+      'She is _ing it.',
+    ])
   })
 
   test('意味と例文の中の改行は、空白に置き換える', async () => {
@@ -136,6 +160,7 @@ describe('複数の意味', () => {
     expect(card.meanings[0]).toMatchObject({
       meaning: '磨く つやを出す',
       example: 'I polish. It shines.',
+      blankedExample: 'I _. It shines.',
     })
   })
 
@@ -147,6 +172,8 @@ describe('複数の意味', () => {
     ['空の意味', { meaning: '' }, '空'],
     ['改行だけの例文', { example: '\n' }, '空'],
     ['範囲外の番号', { candidateNumber: 2 }, '番号'],
+    ['使った形が例文にない', { usedForm: 'polished', blank: '_ed' as const }, '例文にありません'],
+    ['単語と違う形なのに表記が _', { example: 'I polished it.', usedForm: 'polished' }, '表記'],
   ])('一部の意味だけが%sでも、カードを作らない', async (_name, output, message) => {
     const ask = fakeMeanings([meaningReply(), meaningReply(output)])
 
@@ -160,7 +187,7 @@ describe('依頼の内容', () => {
     const ran = { ...entry([verb], 'ran'), sourceWord: 'run' }
     await createCard(ran, async (request) => {
       prompt = request.prompt
-      return fakeClaude()(request)
+      return fakeClaude(using('ran'))(request)
     })
 
     expect(prompt).toBe('単語: ran\n見出し語: run\n辞書の候補:\n1. 【v】…を『磨く』')

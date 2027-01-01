@@ -38,6 +38,8 @@ export type Meaning = {
   partOfSpeech: string
   meaning: string
   example: string
+  /** example の対象の単語を空欄にした例文。CSV にはこちらを入れる */
+  blankedExample: string
   /** 意味の元にした辞書の候補と、その見出し語。辞書にない単語では null */
   source: { word: string; meaning: string } | null
 }

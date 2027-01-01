@@ -15,6 +15,7 @@ export function CardList({ cards }: { cards: Card[] }) {
               <li key={index}>
                 <p>{labeledMeaning(item)}</p>
                 <p lang="en">{item.example}</p>
+                <p lang="en">{item.blankedExample}</p>
                 {item.source && (
                   <p>
                     元にした辞書の候補
