@@ -8,12 +8,13 @@ const HEADER = ['#separator:Comma', '#html:false', '#columns:単語,意味,例�
 
 /**
  * 1枚のカードを1行（CSV の1レコード）にして、設定行に続けて並べる。最後の行の後にも改行を付ける。
- * 意味と例文の項目では、1つの意味、1つの例文を1行にし、同じ順に並べる
+ * 意味と例文の項目では、1つの意味、1つの例文を1行にし、同じ順に並べる。
+ * 例文は、対象の単語を空欄にしたものを入れる
  */
 export function buildCsv(cards: Card[]): string {
   const rows = cards.map(({ word, meanings }) => {
     const meaningLines = meanings.map(labeledMeaning).join('\n')
-    const exampleLines = meanings.map(({ example }) => example).join('\n')
+    const exampleLines = meanings.map(({ blankedExample }) => blankedExample).join('\n')
     return [word, meaningLines, exampleLines].map(quote).join(',')
   })
   return [...HEADER, ...rows].map((line) => `${line}\n`).join('')
