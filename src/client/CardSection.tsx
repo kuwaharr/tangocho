@@ -83,7 +83,7 @@ export function CardSection({ words, progress, onProgress }: Props) {
         </p>
       )}
       {failed.length > 0 && (
-        <>
+        <div className="error">
           <h3>作れなかった単語</h3>
           {failed.some((word) => failures.get(word) === 'authentication_failed') && (
             <p>
@@ -99,11 +99,16 @@ export function CardSection({ words, progress, onProgress }: Props) {
             ))}
           </ul>
           <p>
-            <button type="button" disabled={progress !== null} onClick={() => create(failed)}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={progress !== null}
+              onClick={() => create(failed)}
+            >
               失敗した単語をやり直す
             </button>
           </p>
-        </>
+        </div>
       )}
       <ExportSection
         cards={shownCards}

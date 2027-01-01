@@ -11,13 +11,13 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
 
   return (
     <>
-      <section>
+      <section className="step">
         <h2>単語の確認</h2>
         {results.map((result) => {
           const { input, bases } = result
           const selected = selectedEntry(result, selections)
           return (
-            <section key={input.word}>
+            <section key={input.word} className="word">
               <h3>{input.word}</h3>
               {bases.length > 0 && (
                 <p>
@@ -45,7 +45,7 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
         })}
       </section>
 
-      <section>
+      <section className="step">
         <h2>カードの作成と出力</h2>
         <p>登録する単語: {words.length}語</p>
         <CardSection words={words} progress={progress} onProgress={setProgress} />
@@ -58,16 +58,16 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
 function Candidates({ entry }: { entry: Entry }) {
   const { word, matchedWord, sourceWord, candidates } = entry
   if (candidates.length === 0) {
-    return <p>辞書にない単語です。</p>
+    return <p className="notice">辞書にない単語です。</p>
   }
   return (
     <>
       {matchedWord !== word && (
-        <p>
+        <p className="notice">
           注意: 辞書の表記は「{matchedWord}」です。大文字と小文字の違いを確認してください。
         </p>
       )}
-      {sourceWord !== matchedWord && <p>「{sourceWord}」の意味を使っています。</p>}
+      {sourceWord !== matchedWord && <p className="note">「{sourceWord}」の意味を使っています。</p>}
       <details>
         <summary>辞書の候補（{candidates.length}件）</summary>
         <ul>

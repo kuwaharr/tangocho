@@ -22,7 +22,7 @@ export function App() {
     <main>
       <h1>tangocho</h1>
 
-      <section>
+      <section className="step">
         <h2>単語の入力</h2>
         <form onSubmit={handleSubmit}>
           <p>
@@ -44,7 +44,11 @@ export function App() {
           </p>
         </form>
         <div aria-live="polite">
-          {result && result.status !== 'accepted' && <InputError result={result} />}
+          {result && result.status !== 'accepted' && (
+            <div className="error">
+              <InputError result={result} />
+            </div>
+          )}
         </div>
       </section>
 
