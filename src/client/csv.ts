@@ -1,15 +1,21 @@
 // カードから Anki に取り込む CSV を作る。画面の部品から分けて、テストできるようにする
 
 import type { Card } from '../server/api-types.ts'
+import { labeledMeaning } from './meaning-label.ts'
 
 // Anki の取り込みの設定行。#separator は、区切り文字を使う #columns より前に置く
-const HEADER = ['#separator:Comma', '#html:false', '#columns:単語,品詞,意味,例文']
+const HEADER = ['#separator:Comma', '#html:false', '#columns:単語,意味,例文']
 
-/** 1枚のカードを1行にして、設定行に続けて並べる。最後の行の後にも改行を付ける */
+/**
+ * 1枚のカードを1行（CSV の1レコード）にして、設定行に続けて並べる。最後の行の後にも改行を付ける。
+ * 意味と例文の項目では、1つの意味、1つの例文を1行にし、同じ順に並べる
+ */
 export function buildCsv(cards: Card[]): string {
-  const rows = cards.map(({ word, partOfSpeech, meaning, example }) =>
-    [word, partOfSpeech, meaning, example].map(quote).join(','),
-  )
+  const rows = cards.map(({ word, meanings }) => {
+    const meaningLines = meanings.map(labeledMeaning).join('\n')
+    const exampleLines = meanings.map(({ example }) => example).join('\n')
+    return [word, meaningLines, exampleLines].map(quote).join(',')
+  })
   return [...HEADER, ...rows].map((line) => `${line}\n`).join('')
 }
 

@@ -4,7 +4,10 @@ import type { CardResult } from './request-card.ts'
 
 const success = (word: string): CardResult => ({
   ok: true,
-  card: { word, partOfSpeech: 'n', meaning: '意味', example: 'An example.', source: null },
+  card: {
+    word,
+    meanings: [{ partOfSpeech: 'n', meaning: '意味', example: 'An example.', source: null }],
+  },
 })
 
 const words = Array.from({ length: 12 }, (_, i) => `word${i}`)

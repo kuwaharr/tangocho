@@ -20,10 +20,9 @@ afterEach(() => {
 const succeed: AskClaude = async () => ({
   stop_reason: 'end_turn',
   parsed_output: {
-    candidateNumber: 1,
-    partOfSpeech: 'n',
-    meaning: 'リンゴ',
-    example: 'I eat an apple.',
+    meanings: [
+      { candidateNumber: 1, partOfSpeech: 'n', meaning: 'リンゴ', example: 'I eat an apple.' },
+    ],
   },
 })
 
@@ -53,10 +52,14 @@ test('辞書を引き直して、カードを返す', async () => {
   expect(await response.json()).toEqual({
     card: {
       word: 'apple',
-      partOfSpeech: 'n',
-      meaning: 'リンゴ',
-      example: 'I eat an apple.',
-      source: { word: 'apple', meaning: expect.stringContaining('リンゴ') },
+      meanings: [
+        {
+          partOfSpeech: 'n',
+          meaning: 'リンゴ',
+          example: 'I eat an apple.',
+          source: { word: 'apple', meaning: expect.stringContaining('リンゴ') },
+        },
+      ],
     },
   })
 })

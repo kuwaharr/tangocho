@@ -30,6 +30,11 @@ export type LookupResult = {
 
 export type Card = {
   word: string
+  /** 重要な順に並べた1〜3個の意味 */
+  meanings: Meaning[]
+}
+
+export type Meaning = {
   partOfSpeech: string
   meaning: string
   example: string
