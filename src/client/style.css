@@ -190,6 +190,18 @@ button.main-action {
   font-size: 1.1rem;
 }
 
+/* 単語と、登録する単語の選択を横に並べる。入りきらなければ次の行に送る */
+.word-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2.5rem;
+}
+
+.word-heading p {
+  margin: 0;
+}
+
 .word label {
   display: inline-block;
   margin-right: var(--space-m);

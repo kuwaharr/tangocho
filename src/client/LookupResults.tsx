@@ -24,27 +24,30 @@ export function LookupResults({ results, cardArea }: Props) {
           const selected = selectedEntry(result, selections)
           return (
             <section key={input.word} className="word">
-              <h3>{input.word}</h3>
-              {bases.length > 0 && (
-                <p>
-                  {[...bases, input].map(({ word }) => (
-                    <label key={word}>
-                      <input
-                        type="radio"
-                        // 同じ name のラジオボタンは、1つだけ選べる
-                        name={`register-${input.word}`}
-                        checked={selected.word === word}
-                        // 作成中は、登録する単語を変えられないようにする
-                        disabled={progress !== null}
-                        onChange={() =>
-                          setSelections((previous) => new Map(previous).set(input.word, word))
-                        }
-                      />
-                      {word}{' '}
-                    </label>
-                  ))}
-                </p>
-              )}
+              {/* 単語の右側に、登録する単語の選択を並べる */}
+              <div className="word-heading">
+                <h3>{input.word}</h3>
+                {bases.length > 0 && (
+                  <p>
+                    {[...bases, input].map(({ word }) => (
+                      <label key={word}>
+                        <input
+                          type="radio"
+                          // 同じ name のラジオボタンは、1つだけ選べる
+                          name={`register-${input.word}`}
+                          checked={selected.word === word}
+                          // 作成中は、登録する単語を変えられないようにする
+                          disabled={progress !== null}
+                          onChange={() =>
+                            setSelections((previous) => new Map(previous).set(input.word, word))
+                          }
+                        />
+                        {word}{' '}
+                      </label>
+                    ))}
+                  </p>
+                )}
+              </div>
               <Candidates entry={selected} />
             </section>
           )
