@@ -25,7 +25,7 @@ export function LookupResults({ results, cardArea }: Props) {
           return (
             <section key={input.word} className="word">
               {/* 単語の右側に、登録する単語の選択を並べる */}
-              <div className="word-heading">
+              <div className={bases.length > 0 ? 'word-heading selectable' : 'word-heading'}>
                 <h3>{input.word}</h3>
                 {bases.length > 0 && (
                   <p>

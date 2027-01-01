@@ -10,6 +10,7 @@
   --color-accent: #1d4ed8;
   --color-accent-dark: #1e3a8a;
   --color-accent-soft: #eef2ff;
+  --color-choice-bg: #d6e0ff;
   --color-disabled-bg: #e5e7eb;
   --color-disabled-text: #6b7280;
   --color-notice-bg: #fff7e6;
@@ -196,6 +197,13 @@ button.main-action {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 2.5rem;
+}
+
+/* 登録する単語を選べることがわかるように、色を付ける */
+.word-heading.selectable {
+  padding: 0.25rem var(--space-s);
+  background: var(--color-choice-bg);
+  border-radius: var(--radius);
 }
 
 .word-heading p {
