@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../server/api-types.ts'
 import { CardList } from './CardList.tsx'
 import { createCards, wordsWithoutCards } from './create-cards.ts'
+import { ExportSection } from './ExportSection.tsx'
 import { type CardResult, requestCard } from './request-card.ts'
 
 type FailureReason = Extract<CardResult, { ok: false }>['reason']
@@ -104,6 +105,11 @@ export function CardSection({ words, progress, onProgress }: Props) {
           </p>
         </>
       )}
+      <ExportSection
+        cards={shownCards}
+        missingCount={remaining.length}
+        isCreating={progress !== null}
+      />
       {shownCards.length > 0 && <CardList cards={shownCards} />}
     </>
   )
