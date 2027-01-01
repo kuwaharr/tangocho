@@ -1,4 +1,5 @@
 import type { Card } from '../server/api-types.ts'
+import { labeledMeaning } from './meaning-label.ts'
 
 /** 作ったカードを表示する。表示だけを行い、編集はできない */
 export function CardList({ cards }: { cards: Card[] }) {
@@ -9,17 +10,16 @@ export function CardList({ cards }: { cards: Card[] }) {
         <article key={word}>
           <h3>{word}</h3>
           <ul>
-            {meanings.map(({ partOfSpeech, meaning, example, source }, index) => (
+            {meanings.map((item, index) => (
               // 意味は並べ替えないため、順番を key にできる
               <li key={index}>
-                <p>
-                  {partOfSpeech}. {meaning}
-                </p>
-                <p lang="en">{example}</p>
-                {source && (
+                <p>{labeledMeaning(item)}</p>
+                <p lang="en">{item.example}</p>
+                {item.source && (
                   <p>
-                    元にした辞書の候補{source.word !== word && `（「${source.word}」の候補）`}:{' '}
-                    {source.meaning}
+                    元にした辞書の候補
+                    {item.source.word !== word && `（「${item.source.word}」の候補）`}:{' '}
+                    {item.source.meaning}
                   </p>
                 )}
               </li>
