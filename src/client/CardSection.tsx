@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Card } from '../server/api-types.ts'
 import { CardList } from './CardList.tsx'
 import { createCards, wordsWithoutCards } from './create-cards.ts'
@@ -21,10 +22,12 @@ type Props = {
   /** 作成の進み具合。作成中でなければ null */
   progress: { done: number; total: number } | null
   onProgress: (progress: Props['progress']) => void
+  /** 作ったカードを表示する場所 */
+  cardArea: HTMLElement | null
 }
 
 /** 「カードを作る」「CSV を出力」の操作の区切りと、作ったカードの区切り */
-export function CardSection({ words, progress, onProgress }: Props) {
+export function CardSection({ words, progress, onProgress, cardArea }: Props) {
   // 登録する単語から外れた語のカードも残し、選び直したときに作り直さない
   const [cards, setCards] = useState<ReadonlyMap<string, Card>>(new Map())
 
@@ -119,7 +122,8 @@ export function CardSection({ words, progress, onProgress }: Props) {
           isCreating={progress !== null}
         />
       </section>
-      {shownCards.length > 0 && <CardList cards={shownCards} />}
+      {/* カードの状態はこの部品で持ち、表示する場所だけを cardArea にする */}
+      {cardArea && shownCards.length > 0 && createPortal(<CardList cards={shownCards} />, cardArea)}
     </>
   )
 }

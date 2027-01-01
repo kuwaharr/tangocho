@@ -3,7 +3,13 @@ import type { Entry, LookupResult } from '../server/api-types.ts'
 import { CardSection } from './CardSection.tsx'
 import { selectedEntry, type Selections, wordsToRegister } from './words-to-register.ts'
 
-export function LookupResults({ results }: { results: LookupResult[] }) {
+type Props = {
+  results: LookupResult[]
+  /** 作ったカードを表示する場所 */
+  cardArea: HTMLElement | null
+}
+
+export function LookupResults({ results, cardArea }: Props) {
   // 選択は画面の側だけで持ち、サーバーには送らない
   const [selections, setSelections] = useState<Selections>(new Map())
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
@@ -45,7 +51,12 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
         })}
       </section>
 
-      <CardSection words={words} progress={progress} onProgress={setProgress} />
+      <CardSection
+        words={words}
+        progress={progress}
+        onProgress={setProgress}
+        cardArea={cardArea}
+      />
     </>
   )
 }

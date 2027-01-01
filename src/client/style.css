@@ -55,14 +55,15 @@ ul {
 }
 
 /*
- * 左に入力と操作、右に単語の確認、下にカードを並べる。
+ * 左に入力と操作、右に単語の確認を並べる。カードは、この枠の下に表示する。
  * 2行目を 1fr にすると、右の列が長くても、入力と操作の間が空かない
  */
 .layout {
   display: grid;
   grid-template-columns: var(--side-width) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   gap: var(--space-l);
+  margin-bottom: var(--space-l);
 }
 
 .input {
@@ -81,10 +82,6 @@ ul {
 
 .check {
   grid-area: 1 / 2 / span 2;
-}
-
-.cards {
-  grid-area: 3 / 1 / auto / -1;
 }
 
 /* 幅が狭い場合は1列にして、入力、確認、操作、カードの順に並べる */
