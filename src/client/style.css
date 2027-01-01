@@ -210,6 +210,8 @@ details ul {
 .error {
   background: var(--color-error-bg);
   border-color: var(--color-error-border);
+  /* URL のような空白のない長い文字列も、枠の中で折り返す */
+  overflow-wrap: anywhere;
 }
 
 .error h3 {
