@@ -61,7 +61,7 @@ export function LookupResults({ results, cardArea }: Props) {
   )
 }
 
-/** 辞書の検索結果。注意は常に表示し、候補は折りたたむ */
+/** 辞書の検索結果。注意と最初の候補は常に表示し、他の候補は折りたたむ */
 function Candidates({ entry }: { entry: Entry }) {
   const { word, matchedWord, sourceWord, candidates } = entry
   if (candidates.length === 0) {
@@ -75,18 +75,28 @@ function Candidates({ entry }: { entry: Entry }) {
         </p>
       )}
       {sourceWord !== matchedWord && <p className="note">「{sourceWord}」の意味を使っています。</p>}
-      <details>
-        <summary>辞書からの候補（{candidates.length}件）</summary>
-        <ul>
-          {candidates.map(({ partsOfSpeech, meaning }, index) => (
-            // 候補は並べ替えないため、順番を key にできる
-            <li key={index}>
-              {partsOfSpeech.length > 0 && `【${partsOfSpeech.join('・')}】`}
-              {meaning}
-            </li>
-          ))}
-        </ul>
-      </details>
+      {/* 最初の1件は常に表示し、2件目からは折りたたむ */}
+      <CandidateList candidates={candidates.slice(0, 1)} />
+      {candidates.length > 1 && (
+        <details>
+          <summary>辞書からの他の候補（{candidates.length - 1}件）</summary>
+          <CandidateList candidates={candidates.slice(1)} />
+        </details>
+      )}
     </>
+  )
+}
+
+function CandidateList({ candidates }: { candidates: Entry['candidates'] }) {
+  return (
+    <ul className="candidates">
+      {candidates.map(({ partsOfSpeech, meaning }, index) => (
+        // 候補は並べ替えないため、順番を key にできる
+        <li key={index}>
+          {partsOfSpeech.length > 0 && `【${partsOfSpeech.join('・')}】`}
+          {meaning}
+        </li>
+      ))}
+    </ul>
   )
 }

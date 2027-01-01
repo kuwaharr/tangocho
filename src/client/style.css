@@ -194,7 +194,7 @@ summary {
   cursor: pointer;
 }
 
-details ul {
+.candidates {
   font-size: 0.9rem;
 }
 
