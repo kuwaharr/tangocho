@@ -116,6 +116,25 @@ ul {
   font-size: 1.25rem;
 }
 
+/* 見出しの横の件数。色は、本文の警告と、選べる単語の行にそろえる */
+.count {
+  display: inline-block;
+  margin-left: var(--space-s);
+  padding: 0 var(--space-s);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.count.warning {
+  background: var(--color-notice-bg);
+  color: var(--color-notice-border);
+}
+
+.count.choice {
+  background: var(--color-choice-bg);
+  color: var(--color-accent-dark);
+}
+
 /* 入力 */
 textarea {
   display: block;

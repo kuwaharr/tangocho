@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Entry, LookupResult } from '../server/api-types.ts'
 import { CardSection } from './CardSection.tsx'
+import { checkSummary } from './check-summary.ts'
 import { selectedEntry, type Selections, wordsToRegister } from './words-to-register.ts'
 
 type Props = {
@@ -14,11 +15,17 @@ export function LookupResults({ results, cardArea }: Props) {
   const [selections, setSelections] = useState<Selections>(new Map())
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const words = wordsToRegister(results, selections)
+  const { warnings, choices } = checkSummary(results, selections)
 
   return (
     <>
       <section className="step check">
-        <h2>単語の確認</h2>
+        <h2>
+          単語の確認
+          {/* 0件のものは表示しない。\uFE0E は、記号を絵文字ではなく文字として表示させる */}
+          {warnings > 0 && <Count type="warning" symbol={'⚠\uFE0E'} label="警告" count={warnings} />}
+          {choices > 0 && <Count type="choice" symbol="○" label="選択できる単語" count={choices} />}
+        </h2>
         {results.map((result) => {
           const { input, bases } = result
           const selected = selectedEntry(result, selections)
@@ -61,6 +68,18 @@ export function LookupResults({ results, cardArea }: Props) {
         cardArea={cardArea}
       />
     </>
+  )
+}
+
+type CountProps = { type: 'warning' | 'choice'; symbol: string; label: string; count: number }
+
+/** 見出しの横の件数。記号と色で表し、意味はマウスを重ねるか読み上げで伝える */
+function Count({ type, symbol, label, count }: CountProps) {
+  const text = `${label}: ${count}件`
+  return (
+    <span className={`count ${type}`} role="img" aria-label={text} title={text}>
+      {symbol} {count}
+    </span>
   )
 }
 
