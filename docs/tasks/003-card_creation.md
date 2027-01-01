@@ -1,6 +1,6 @@
 # Claude API でのカード作成
 
-状態: open
+状態: done
 
 ## 目的
 

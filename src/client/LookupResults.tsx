@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import type { Entry, LookupResult } from '../server/api-types.ts'
+import { CardSection } from './CardSection.tsx'
 import { selectedEntry, type Selections, wordsToRegister } from './words-to-register.ts'
 
-// カードを作れるようになるまでの仮の表示
 export function LookupResults({ results }: { results: LookupResult[] }) {
   // 選択は画面の側だけで持ち、サーバーには送らない
   const [selections, setSelections] = useState<Selections>(new Map())
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const words = wordsToRegister(results, selections)
 
   return (
     <>
       <h2>登録する単語</h2>
       <ul>
-        {wordsToRegister(results, selections).map((word) => (
+        {words.map((word) => (
           <li key={word}>{word}</li>
         ))}
       </ul>
+      <CardSection words={words} progress={progress} onProgress={setProgress} />
 
       <h2>辞書の候補</h2>
       {results.map((result) => {
@@ -32,6 +35,8 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
                       // 同じ name のラジオボタンは、1つだけ選べる
                       name={`register-${input.word}`}
                       checked={selected.word === word}
+                      // 作成中は、登録する単語を変えられないようにする
+                      disabled={progress !== null}
                       onChange={() =>
                         setSelections((previous) => new Map(previous).set(input.word, word))
                       }

@@ -1,4 +1,4 @@
-// POST /api/words の応答の型。画面とサーバーの両方から使う
+// API の応答の型。画面とサーバーの両方から使う
 
 export type InvalidLine = {
   /** 空行も含めて1から数えた行番号 */
@@ -28,9 +28,25 @@ export type LookupResult = {
   defaultWord: string
 }
 
+export type Card = {
+  word: string
+  partOfSpeech: string
+  meaning: string
+  example: string
+  /** 意味の元にした辞書の候補と、その見出し語。辞書にない単語では null */
+  source: { word: string; meaning: string } | null
+}
+
 export type WordsSuccess = { results: LookupResult[] }
 
 export type WordsError =
   | { error: 'invalid_lines'; lines: InvalidLine[] }
   | { error: 'no_words' }
+  | { error: 'too_many_words'; count: number; limit: number }
   | { error: 'invalid_request' }
+
+export type CardsSuccess = { card: Card }
+
+export type CardsError = {
+  error: 'invalid_request' | 'authentication_failed' | 'busy' | 'creation_failed'
+}

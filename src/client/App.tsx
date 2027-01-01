@@ -64,6 +64,12 @@ function Result({ result }: { result: SubmitResult }) {
       )
     case 'no_words':
       return <p>単語がありません。1つ以上入力してください。</p>
+    case 'too_many_words':
+      return (
+        <p>
+          一度に入力できる単語は{result.limit}語までです。今の入力は{result.count}語あります。
+        </p>
+      )
     case 'failed':
       return <p>送信に失敗しました。サーバーが起動しているか確かめてください。</p>
   }

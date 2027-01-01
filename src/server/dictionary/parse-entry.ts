@@ -23,6 +23,9 @@ const PARTS_OF_SPEECH = new Map(
   }),
 )
 
+/** カードや画面で使う品詞の分類（DICT-2） */
+export const PART_OF_SPEECH_NAMES = [...new Set(PARTS_OF_SPEECH.values())]
+
 export function parseLine(line: string): Entry {
   const [headword = '', body = ''] = line.split('\t')
   return {

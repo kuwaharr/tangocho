@@ -4,6 +4,7 @@ export type SubmitResult =
   | { status: 'accepted'; results: LookupResult[] }
   | { status: 'invalid_lines'; lines: InvalidLine[] }
   | { status: 'no_words' }
+  | { status: 'too_many_words'; count: number; limit: number }
   | { status: 'failed' }
 
 /** 入力をサーバーに送り、画面に表示する結果に変換する */
@@ -27,6 +28,8 @@ export async function submitWords(text: string): Promise<SubmitResult> {
         return { status: 'invalid_lines', lines: body.lines }
       case 'no_words':
         return { status: 'no_words' }
+      case 'too_many_words':
+        return { status: 'too_many_words', count: body.count, limit: body.limit }
       default:
         return { status: 'failed' }
     }
