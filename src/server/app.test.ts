@@ -14,7 +14,7 @@ test('単語ごとに、辞書の検索結果を返す', async () => {
   const response = await postWords(JSON.stringify({ text: 'ran\n\nzzzz\nran' }))
 
   expect(response.status).toBe(200)
-  const run = expect.objectContaining({ partsOfSpeech: ['動詞'] })
+  const run = expect.objectContaining({ partsOfSpeech: ['v'] })
   expect(await response.json()).toEqual({
     results: [
       {

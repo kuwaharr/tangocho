@@ -19,11 +19,11 @@ describe('1行の変換', () => {
   })
 
   test.each([
-    ['名', '名詞'], ['C', '名詞'], ['U', '名詞'], ['固', '名詞'],
-    ['動', '動詞'], ['自', '動詞'], ['他', '動詞'],
-    ['形', '形容詞'], ['副', '副詞'], ['代', '代名詞'], ['前', '前置詞'], ['接', '接続詞'],
-    ['間', '間投詞'], ['助', '助動詞'], ['冠', '冠詞'], ['縮', '短縮形'],
-    ['接頭', '接頭辞'], ['接尾', '接尾辞'],
+    ['名', 'n'], ['C', 'n'], ['U', 'n'], ['固', 'n'],
+    ['動', 'v'], ['自', 'v'], ['他', 'v'],
+    ['形', 'adj'], ['副', 'adv'], ['代', 'pron'], ['前', 'prep'], ['接', 'conj'],
+    ['間', 'interj'], ['助', 'aux'], ['冠', 'art'], ['縮', 'contr'],
+    ['接頭', 'prefix'], ['接尾', 'suffix'],
   ])('《%s》は%s', (tag, partOfSpeech) => {
     expect(candidates(`《${tag}》意味`)).toEqual([
       { partsOfSpeech: [partOfSpeech], meaning: '意味' },
@@ -31,12 +31,12 @@ describe('1行の変換', () => {
   })
 
   test('複数の品詞を重複なくまとめる', () => {
-    expect(candidates('《C》《U》《形》意味')[0]?.partsOfSpeech).toEqual(['名詞', '形容詞'])
+    expect(candidates('《C》《U》《形》意味')[0]?.partsOfSpeech).toEqual(['n', 'adj'])
   })
 
   test('発音を取り除き、品詞以外のタグと記号は意味に残す', () => {
     expect(candidates('《C》【ǽpl】《米》《複数形で》『リンゴ』')).toEqual([
-      { partsOfSpeech: ['名詞'], meaning: '《米》《複数形で》『リンゴ』' },
+      { partsOfSpeech: ['n'], meaning: '《米》《複数形で》『リンゴ』' },
     ])
   })
 
