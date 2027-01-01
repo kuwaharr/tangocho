@@ -1,0 +1,54 @@
+import { describe, expect, test } from 'vitest'
+import type { Card } from '../server/api-types.ts'
+import { buildCsv, csvFileName } from './csv.ts'
+
+const HEADER = '#separator:Comma\n#html:false\n#columns:単語,品詞,意味,例文\n'
+
+function card(overrides: Partial<Card> = {}): Card {
+  return {
+    word: 'polish',
+    partOfSpeech: '動詞',
+    meaning: '磨く',
+    example: 'She polished her shoes.',
+    source: null,
+    ...overrides,
+  }
+}
+
+describe('buildCsv', () => {
+  test('設定行に続けて、カードを渡した順に、単語、品詞、意味、例文の列で並べる', () => {
+    const csv = buildCsv([
+      card(),
+      card({ word: 'apple', partOfSpeech: '名詞', meaning: 'りんご', example: 'I ate an apple.' }),
+    ])
+
+    expect(csv).toBe(
+      HEADER +
+        '"polish","動詞","磨く","She polished her shoes."\n' +
+        '"apple","名詞","りんご","I ate an apple."\n',
+    )
+  })
+
+  test('カンマと改行は引用符の中にそのまま残し、二重引用符は2つ重ねる', () => {
+    const csv = buildCsv([card({ meaning: '言う,述べる', example: 'He said, "Hello."\nThen left.' })])
+
+    expect(csv).toBe(HEADER + '"polish","動詞","言う,述べる","He said, ""Hello.""\nThen left."\n')
+  })
+
+  test('元にした辞書の候補は出力しない', () => {
+    const csv = buildCsv([card({ source: { word: 'polish', meaning: '…を磨く' } })])
+
+    expect(csv).not.toContain('…を磨く')
+  })
+})
+
+describe('csvFileName', () => {
+  test('月、日、時、分、秒が1桁のときは、0で2桁に揃える', () => {
+    // new Date の月は0から始まる
+    expect(csvFileName(new Date(2027, 0, 2, 3, 4, 5))).toBe('tangocho-20270102-030405.csv')
+  })
+
+  test('2桁のときは、そのまま並べる', () => {
+    expect(csvFileName(new Date(2026, 11, 31, 15, 30, 59))).toBe('tangocho-20261231-153059.csv')
+  })
+})
