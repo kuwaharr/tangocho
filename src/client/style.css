@@ -10,6 +10,7 @@
   --color-accent: #1d4ed8;
   --color-accent-dark: #1e3a8a;
   --color-accent-soft: #eef2ff;
+  --color-choice-bg: #d6e0ff;
   --color-disabled-bg: #e5e7eb;
   --color-disabled-text: #6b7280;
   --color-notice-bg: #fff7e6;
@@ -23,7 +24,7 @@
   --radius: 8px;
   /* 画面全体の幅の上限と、左の列の幅 */
   --content-width: 72rem;
-  --side-width: 22rem;
+  --side-width: clamp(16rem, 30%, 22rem);
 }
 
 * {
@@ -115,16 +116,38 @@ ul {
   font-size: 1.25rem;
 }
 
+/* 見出しの横の件数。色は、本文の警告と、選べる単語の行にそろえる */
+.count {
+  display: inline-block;
+  margin-left: var(--space-s);
+  padding: 0 var(--space-s);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.count.warning {
+  background: var(--color-notice-bg);
+  color: var(--color-notice-border);
+}
+
+.count.choice {
+  background: var(--color-choice-bg);
+  color: var(--color-accent-dark);
+}
+
 /* 入力 */
 textarea {
   display: block;
   width: 100%;
+  /* 高さはウィンドウに合わせる。低いウィンドウでも、数行は見えるようにする */
+  height: 35vh;
+  min-height: 8rem;
   padding: var(--space-s);
   border: 1px solid var(--color-muted);
   border-radius: var(--radius);
   color: inherit;
   font: inherit;
-  resize: vertical;
+  resize: none;
 }
 
 button {
@@ -159,6 +182,38 @@ button.secondary:hover:not(:disabled) {
   background: var(--color-accent-soft);
 }
 
+/* 「カードを作る」と「CSV を出力」は、同じ大きさにそろえる */
+button.main-action {
+  width: 8rem;
+  /* 狭くしても文言が折り返さないように、左右の余白を小さくする */
+  padding-inline: var(--space-s);
+}
+
+/* 入力の誤りの行。普段は文字だけを見せ、マウスを重ねると下線で押せることを示す */
+.error-lines {
+  padding: 0;
+  list-style: none;
+}
+
+.error-lines li + li {
+  margin-top: var(--space-s);
+}
+
+button.line-link {
+  width: 100%;
+  padding: 0.25rem var(--space-s);
+  background: none;
+  border: none;
+  color: var(--color-error-border);
+  font-weight: normal;
+  text-align: left;
+}
+
+button.line-link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
 /* キーボードで選んでいる場所 */
 :focus-visible {
   outline: 3px solid var(--color-accent);
@@ -180,6 +235,25 @@ button.secondary:hover:not(:disabled) {
   font-size: 1.1rem;
 }
 
+/* 単語と、登録する単語の選択を横に並べる。入りきらなければ次の行に送る */
+.word-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2.5rem;
+}
+
+/* 登録する単語を選べることがわかるように、色を付ける */
+.word-heading.selectable {
+  padding: 0.25rem var(--space-s);
+  background: var(--color-choice-bg);
+  border-radius: var(--radius);
+}
+
+.word-heading p {
+  margin: 0;
+}
+
 .word label {
   display: inline-block;
   margin-right: var(--space-m);
@@ -191,8 +265,13 @@ summary {
   cursor: pointer;
 }
 
-details ul {
+.candidates {
   font-size: 0.9rem;
+}
+
+/* 「【」は左半分が空白で、点との間が広く見えるため、詰める */
+.parts-of-speech {
+  margin-left: -0.5em;
 }
 
 /* 注意と失敗。色だけでなく、文言でも伝える */
@@ -256,13 +335,4 @@ details ul {
 .example {
   margin-bottom: 0;
   font-size: 1.05rem;
-}
-
-/* 空欄の例文は、元の例文と区別できるように、枠と背景を付ける */
-.example.blanked {
-  margin-top: var(--space-s);
-  padding: 0.25rem var(--space-s);
-  background: var(--color-accent-soft);
-  border: 1px dashed var(--color-accent);
-  border-radius: var(--radius);
 }

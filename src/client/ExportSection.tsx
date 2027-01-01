@@ -16,6 +16,7 @@ export function ExportSection({ cards, missingCount, isCreating }: Props) {
       <p>
         <button
           type="button"
+          className="main-action"
           disabled={isCreating || cards.length === 0}
           onClick={() => downloadCsv(cards)}
         >

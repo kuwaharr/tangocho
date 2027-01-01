@@ -15,18 +15,8 @@ export function CardList({ cards }: { cards: Card[] }) {
               <li key={index}>
                 <p className="meaning">{labeledMeaning(item)}</p>
                 <p className="example" lang="en">
-                  {item.example}
-                </p>
-                <p className="example blanked" lang="en">
                   {item.blankedExample}
                 </p>
-                {item.source && (
-                  <p className="note">
-                    元にした辞書からの候補
-                    {item.source.word !== word && `（「${item.source.word}」の候補）`}:{' '}
-                    {item.source.meaning}
-                  </p>
-                )}
               </li>
             ))}
           </ul>
