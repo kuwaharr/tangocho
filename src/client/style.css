@@ -162,6 +162,13 @@ button.secondary:hover:not(:disabled) {
   background: var(--color-accent-soft);
 }
 
+/* 「カードを作る」と「CSV を出力」は、同じ大きさにそろえる */
+button.main-action {
+  width: 8rem;
+  /* 狭くしても文言が折り返さないように、左右の余白を小さくする */
+  padding-inline: var(--space-s);
+}
+
 /* キーボードで選んでいる場所 */
 :focus-visible {
   outline: 3px solid var(--color-accent);

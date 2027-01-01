@@ -77,6 +77,7 @@ export function CardSection({ words, progress, onProgress, cardArea }: Props) {
         <p>
           <button
             type="button"
+            className="main-action"
             disabled={progress !== null || remaining.length === 0}
             onClick={() => create(remaining)}
           >
