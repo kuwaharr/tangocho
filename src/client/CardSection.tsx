@@ -84,7 +84,7 @@ export function CardSection({ words, progress, onProgress }: Props) {
       )}
       {failed.length > 0 && (
         <>
-          <h2>作れなかった単語</h2>
+          <h3>作れなかった単語</h3>
           {failed.some((word) => failures.get(word) === 'authentication_failed') && (
             <p>
               <code>.env</code> の <code>ANTHROPIC_API_KEY</code> の設定を確かめて、

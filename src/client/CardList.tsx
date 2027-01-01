@@ -5,10 +5,10 @@ import { labeledMeaning } from './meaning-label.ts'
 export function CardList({ cards }: { cards: Card[] }) {
   return (
     <>
-      <h2>カード</h2>
+      <h3>カード</h3>
       {cards.map(({ word, meanings }) => (
         <article key={word}>
-          <h3>{word}</h3>
+          <h4>{word}</h4>
           <ul>
             {meanings.map((item, index) => (
               // 意味は並べ替えないため、順番を key にできる

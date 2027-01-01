@@ -21,34 +21,42 @@ export function App() {
   return (
     <main>
       <h1>tangocho</h1>
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label htmlFor="words">英単語（1行に1つ）</label>
-        </p>
-        <textarea
-          id="words"
-          rows={10}
-          cols={40}
-          spellCheck={false}
-          autoCapitalize="off"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <p>
-          <button type="submit" disabled={isSending}>
-            {isSending ? '送信中' : '送信'}
-          </button>
-        </p>
-      </form>
-      <div aria-live="polite">{result && <Result result={result} />}</div>
+
+      <section>
+        <h2>単語の入力</h2>
+        <form onSubmit={handleSubmit}>
+          <p>
+            <label htmlFor="words">英単語（1行に1つ）</label>
+          </p>
+          <textarea
+            id="words"
+            rows={10}
+            cols={40}
+            spellCheck={false}
+            autoCapitalize="off"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <p>
+            <button type="submit" disabled={isSending}>
+              {isSending ? '送信中' : '送信'}
+            </button>
+          </p>
+        </form>
+        <div aria-live="polite">
+          {result && result.status !== 'accepted' && <InputError result={result} />}
+        </div>
+      </section>
+
+      {/* 単語の確認と、カードの作成と出力。受け付けた場合だけ表示する */}
+      {result?.status === 'accepted' && <LookupResults results={result.results} />}
     </main>
   )
 }
 
-function Result({ result }: { result: SubmitResult }) {
+/** 単語を受け付けられなかった理由 */
+function InputError({ result }: { result: Exclude<SubmitResult, { status: 'accepted' }> }) {
   switch (result.status) {
-    case 'accepted':
-      return <LookupResults results={result.results} />
     case 'invalid_lines':
       return (
         <>

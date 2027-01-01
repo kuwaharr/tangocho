@@ -11,49 +11,50 @@ export function LookupResults({ results }: { results: LookupResult[] }) {
 
   return (
     <>
-      <h2>登録する単語</h2>
-      <ul>
-        {words.map((word) => (
-          <li key={word}>{word}</li>
-        ))}
-      </ul>
-      <CardSection words={words} progress={progress} onProgress={setProgress} />
+      <section>
+        <h2>単語の確認</h2>
+        {results.map((result) => {
+          const { input, bases } = result
+          const selected = selectedEntry(result, selections)
+          return (
+            <section key={input.word}>
+              <h3>{input.word}</h3>
+              {bases.length > 0 && (
+                <p>
+                  {[...bases, input].map(({ word }) => (
+                    <label key={word}>
+                      <input
+                        type="radio"
+                        // 同じ name のラジオボタンは、1つだけ選べる
+                        name={`register-${input.word}`}
+                        checked={selected.word === word}
+                        // 作成中は、登録する単語を変えられないようにする
+                        disabled={progress !== null}
+                        onChange={() =>
+                          setSelections((previous) => new Map(previous).set(input.word, word))
+                        }
+                      />
+                      {word}{' '}
+                    </label>
+                  ))}
+                </p>
+              )}
+              <Candidates entry={selected} />
+            </section>
+          )
+        })}
+      </section>
 
-      <h2>辞書の候補</h2>
-      {results.map((result) => {
-        const { input, bases } = result
-        const selected = selectedEntry(result, selections)
-        return (
-          <section key={input.word}>
-            <h3>{input.word}</h3>
-            {bases.length > 0 && (
-              <p>
-                {[...bases, input].map(({ word }) => (
-                  <label key={word}>
-                    <input
-                      type="radio"
-                      // 同じ name のラジオボタンは、1つだけ選べる
-                      name={`register-${input.word}`}
-                      checked={selected.word === word}
-                      // 作成中は、登録する単語を変えられないようにする
-                      disabled={progress !== null}
-                      onChange={() =>
-                        setSelections((previous) => new Map(previous).set(input.word, word))
-                      }
-                    />
-                    {word}{' '}
-                  </label>
-                ))}
-              </p>
-            )}
-            <Candidates entry={selected} />
-          </section>
-        )
-      })}
+      <section>
+        <h2>カードの作成と出力</h2>
+        <p>登録する単語: {words.length}語</p>
+        <CardSection words={words} progress={progress} onProgress={setProgress} />
+      </section>
     </>
   )
 }
 
+/** 辞書の検索結果。注意は常に表示し、候補は折りたたむ */
 function Candidates({ entry }: { entry: Entry }) {
   const { word, matchedWord, sourceWord, candidates } = entry
   if (candidates.length === 0) {
@@ -67,15 +68,18 @@ function Candidates({ entry }: { entry: Entry }) {
         </p>
       )}
       {sourceWord !== matchedWord && <p>「{sourceWord}」の意味を使っています。</p>}
-      <ul>
-        {candidates.map(({ partsOfSpeech, meaning }, index) => (
-          // 候補は並べ替えないため、順番を key にできる
-          <li key={index}>
-            {partsOfSpeech.length > 0 && `【${partsOfSpeech.join('・')}】`}
-            {meaning}
-          </li>
-        ))}
-      </ul>
+      <details>
+        <summary>辞書の候補（{candidates.length}件）</summary>
+        <ul>
+          {candidates.map(({ partsOfSpeech, meaning }, index) => (
+            // 候補は並べ替えないため、順番を key にできる
+            <li key={index}>
+              {partsOfSpeech.length > 0 && `【${partsOfSpeech.join('・')}】`}
+              {meaning}
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   )
 }
